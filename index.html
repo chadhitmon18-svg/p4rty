@@ -3,483 +3,329 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>p4rty - Mini Game Night</title>
+<title>p4rty - Grand Casino & VIP Lounge</title>
 <link rel="icon" type="image/png" href="Favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#1769ff; --blue2:#0b2e78; --red:#ff3158; --red2:#9f1239;
-  --bg:#07101f; --panel:#0d1930; --panel2:#111f3c; --text:#f4f7ff;
-  --muted:#9eacd0; --green:#36e58d; --gray:#aeb7c9; --yellow:#ffd84d;
+  --gold:#f5c84c;
+  --gold2:#b8860b;
+  --gold-light:#ffe89e;
+  --felt:#0d4a2e;
+  --felt-dark:#062919;
+  --crimson:#c81d38;
+  --crimson2:#7a0c1e;
+  --bg:#06120c;
+  --panel:#0b1f16;
+  --text:#fdfbf5;
+  --muted:#b5c4ba;
+  --green:#2ee58a;
+  --blue:#38bdf8;
+  --red:#e62e4f;
+  --yellow:#f5c84c;
+  --gray:#cbd5e1;
 }
+
 *{box-sizing:border-box}
 
-/* Applichiamo il font stile Wii (Eurostile / Geometric Sans-serif) a tutto tranne al logo */
 body, button, input {
-  font-family: "Eurostile", "Century Gothic", "Avenir", Inter, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-body{margin:0;background:
-  radial-gradient(circle at 10% 10%,#153c86 0,transparent 28%),
-  radial-gradient(circle at 90% 20%,#7d1737 0,transparent 26%),var(--bg);color:var(--text);min-height:100vh}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(245, 200, 76, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 82% 16%, rgba(200, 29, 56, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 50% 75%, rgba(13, 74, 46, 0.38) 0%, transparent 55%),
+    repeating-linear-gradient(45deg, rgba(245, 200, 76, 0.025) 0px, rgba(245, 200, 76, 0.025) 1px, transparent 1px, transparent 18px),
+    repeating-linear-gradient(-45deg, rgba(245, 200, 76, 0.025) 0px, rgba(245, 200, 76, 0.025) 1px, transparent 1px, transparent 18px);
+}
 
 button{cursor:pointer}
 
-.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;
-  position:sticky;top:0;z-index:50;background:rgba(5,11,23,.88);backdrop-filter:blur(14px);border-bottom:1px solid #23365c}
-
-/* Il logo mantiene il suo font originale pesante/caratteristico */
-.logo{font-family: Inter, system-ui, sans-serif;font-weight:1000;font-size:30px;letter-spacing:-2px}.logo b{color:var(--red)}.logo span{color:var(--blue)}
-
-.top-actions{display:flex;gap:10px;align-items:center}
-
-/* Stile base dei bottoni ispirato al menu Wii */
-.btn {
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: linear-gradient(to bottom, #2b4a8f 0%, #16284c 50%, #0d1a33 100%);
-  color: #ffffff;
-  border-radius: 25px; /* Bordi molto arrotondati stile Wii */
-  padding: 12px 22px;
-  font-weight: 800;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 5px rgba(0, 0, 0, 0.4);
-  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+.topbar{
+  height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:linear-gradient(180deg, rgba(16, 10, 14, 0.95) 0%, rgba(8, 22, 16, 0.94) 100%);
+  backdrop-filter:blur(14px);
+  border-bottom:2px solid var(--gold2);
+  box-shadow:0 6px 30px rgba(0, 0, 0, 0.85), 0 1px 12px rgba(245, 200, 76, 0.2);
 }
 
-.btn:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 5px rgba(0, 0, 0, 0.4);
-  filter: brightness(1.15);
-}
-.btn:active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-.btn.primary {
-  background: linear-gradient(to bottom, #5c9eff 0%, var(--blue) 50%, #0b3cb8 100%);
-  border-color: #99c2ff;
-  color: #ffffff;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
-  box-shadow: 0 6px 18px rgba(23, 105, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 6px rgba(0, 0, 0, 0.3);
-}
-.btn.primary:hover {
-  box-shadow: 0 10px 25px rgba(23, 105, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -2px 6px rgba(0, 0, 0, 0.3);
-}
-.btn.danger {
-  background: linear-gradient(to bottom, #ff7690 0%, var(--red) 50%, #b80f33 100%);
-  border-color: #ffb3c1;
-  color: #ffffff;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
-  box-shadow: 0 6px 18px rgba(255, 49, 88, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 6px rgba(0, 0, 0, 0.3);
-}
-.btn.danger:hover {
-  box-shadow: 0 10px 25px rgba(255, 49, 88, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -2px 6px rgba(0, 0, 0, 0.3);
-}
-/* Variante piccola (es. barra in alto) */
-.btn.small {
-  padding: 8px 16px;
-  font-size: 13px;
-  border-radius: 20px;
-}#musicState{font-size:12px;color:var(--muted)}
-main{max-width:1200px;margin:auto;padding:28px 20px 60px}
-
-.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;
- position:sticky;top:0;z-index:50;background:rgba(5,11,23,.88);backdrop-filter:blur(14px);border-bottom:1px solid #23365c}
 .topbar-gif{
- position:absolute;
- left:65%;
- bottom:0px;
- transform:translateX(-50%);
- width:48px;
- height:48px;
- object-fit:contain;
- image-rendering:pixelated;
- z-index:51;
+  position:absolute;
+  left:62%;
+  bottom:2px;
+  transform:translateX(-50%);
+  width:48px;
+  height:48px;
+  object-fit:contain;
+  image-rendering:pixelated;
+  z-index:51;
+  filter:drop-shadow(0 0 8px rgba(245, 200, 76, 0.55));
 }
-.logo{font-weight:1000;font-size:30px;letter-spacing:-2px}.logo b{color:var(--red)}.logo span{color:var(--blue)}
+
+.logo{
+  font-family:'Cinzel', serif;
+  font-weight:900;
+  font-size:32px;
+  letter-spacing:1.5px;
+  color:#fff8e7;
+  text-shadow:0 2px 10px rgba(245, 200, 76, 0.45);
+}
+.logo span{color:var(--gold);text-shadow:0 0 14px rgba(245, 200, 76, 0.7)}
+.logo b{color:var(--crimson);text-shadow:0 0 12px rgba(200, 29, 56, 0.8)}
+
 .top-actions{display:flex;gap:10px;align-items:center}
-.btn{border:1px solid #31518b;background:#16284c;color:#fff;border-radius:12px;padding:10px 15px;font-weight:800;transition:.18s}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.15)}
-.btn.primary{background:linear-gradient(135deg,var(--blue),#5c8cff);border-color:#ffffff}
-.btn.danger{background:linear-gradient(135deg,var(--red),#ff5877);border-color:#ffffff}
-#snakeRoll:disabled{
-  background:#555;
-  color:#aaa;
-  border-color:#666;
-  cursor:not-allowed;
-  opacity:1;
+
+#musicState{
+  font-family:'Cinzel', serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.8px;
+  color:var(--gold-light);
+  background:rgba(245, 200, 76, 0.08);
+  border:1px solid rgba(245, 200, 76, 0.35);
+  padding:7px 12px;
+  border-radius:999px;
 }
-.btn.small{padding:7px 11px;font-size:13px}
-#musicState{font-size:12px;color:var(--muted)}
-main{max-width:1200px;margin:auto;padding:28px 20px 60px}
-.hero{display:grid;grid-template-columns:1.5fr .8fr;gap:20px;align-items:stretch}
-.hero-card,.game-card,.game-screen{background:linear-gradient(145deg,rgba(18,33,65,.95),rgba(8,18,37,.96));
- border:1px solid #263d69;border-radius:22px;box-shadow:0 18px 50px #0005}
-.hero-card{padding:30px}.hero h1{font-size:clamp(40px,7vw,78px);line-height:.88;margin:0 0 15px;letter-spacing:-5px}
-.hero h1 em{font-style:normal;color:var(--red)}.hero p{max-width:720px;color:#c1cbea;font-size:17px;line-height:1.55}
-/* STILE CABINATI ARCADE */
-.game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:30px}
-.arcade-cabinet{background:linear-gradient(180deg,#142444 0%,#091122 100%);border:3px solid #263d69;border-radius:24px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.6),inset 0 0 15px rgba(255,255,255,0.05);position:relative;display:flex;flex-direction:column;align-items:center;transition:transform .2s, border-color .2s}
-.arcade-cabinet:hover{transform:translateY(-4px);border-color:var(--accent)}
-.arcade-marquee{background:#040812;border:2px solid var(--accent);border-radius:10px;width:100%;text-align:center;padding:10px;box-shadow:0 0 15px var(--accent)44;margin-bottom:12px}
-.arcade-marquee h3{margin:0;font-size:22px;letter-spacing:2px;color:#fff;text-shadow:0 0 8px var(--accent)}
-.arcade-marquee .tag{font-size:11px;font-weight:900;color:var(--accent);letter-spacing:1px;display:block;margin-bottom:2px}
-.arcade-screen{width:100%;height:140px;background:#030712;border:2px solid #1f3359;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:12px;box-shadow:inset 0 0 20px rgba(0,0,0,0.8)}
-.arcade-screen p{color:var(--muted);font-size:13px;padding:0 15px;text-align:center;line-height:1.4;margin:0}
-.arcade-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,0.25) 50%);background-size:100% 4px;pointer-events:none}
-.arcade-controls{width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 5px}
-.arcade-joystick{width:24px;height:24px;background:radial-gradient(circle at 30% 30%,#ff5877,#9f1239);border-radius:50%;box-shadow:0 4px 8px #0008;border:2px solid #fff4}
-.arcade-buttons{display:flex;gap:6px}
-.arcade-btn-dot{width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 2px 5px #0008;border:1px solid #fff4}
+
+.btn{
+  font-family:'Cinzel', serif;
+  letter-spacing:0.8px;
+  text-transform:uppercase;
+  border:1.5px solid var(--gold2);
+  background:linear-gradient(180deg, #163b2a 0%, #0a2117 100%);
+  color:#fff8e7;
+  border-radius:999px;
+  padding:11px 20px;
+  font-weight:700;
+  font-size:12px;
+  box-shadow:0 4px 0 #04120c, 0 8px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255, 232, 158, 0.3);
+  transition:all 0.16s ease;
+}
+.btn:hover{
+  transform:translateY(-2px);
+  border-color:var(--gold);
+  box-shadow:0 6px 0 #04120c, 0 0 18px rgba(245, 200, 76, 0.4), inset 0 1px 0 rgba(255, 232, 158, 0.5);
+}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #04120c, 0 4px 10px rgba(0,0,0,0.6)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+
+.btn.primary{
+  background:linear-gradient(180deg, #ffe285 0%, #d49b24 55%, #a87410 100%);
+  border-color:#fff3c4;
+  color:#1c1202;
+  font-weight:900;
+  box-shadow:0 4px 0 #5e3e04, 0 6px 20px rgba(245, 200, 76, 0.35), inset 0 1px 0 rgba(255,255,255,0.75);
+}
+.btn.primary:hover{box-shadow:0 6px 0 #5e3e04, 0 0 26px rgba(245, 200, 76, 0.65), inset 0 1px 0 rgba(255,255,255,0.9)}
+
+.btn.danger{
+  background:linear-gradient(180deg, #e02847 0%, #8f1126 100%);
+  border-color:#f5c84c;
+  color:#fff8e7;
+  box-shadow:0 4px 0 #470611, 0 6px 18px rgba(200, 29, 56, 0.4), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+.btn.danger:hover{box-shadow:0 6px 0 #470611, 0 0 24px rgba(200, 29, 56, 0.7), inset 0 1px 0 rgba(255,255,255,0.5)}
+.btn.small{padding:8px 14px;font-size:11px}
+
+#snakeRoll:disabled{
+  background:#1f2924;color:#6e7d75;border-color:#35453d;box-shadow:none;cursor:not-allowed;transform:none;opacity:1;
+}
+
+main{max-width:1200px;margin:auto;padding:32px 20px 72px}
+
+.hero{display:grid;grid-template-columns:1.5fr .85fr;gap:24px;align-items:stretch}
+.hero-card,.game-card,.game-screen{
+  background:
+    radial-gradient(circle at top right, rgba(245, 200, 76, 0.08), transparent 50%),
+    linear-gradient(165deg, rgba(16, 42, 30, 0.96), rgba(7, 20, 14, 0.98));
+  border:2px solid var(--gold2);
+  border-radius:22px;
+  box-shadow:0 22px 55px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(245, 200, 76, 0.18);
+  position:relative;
+}
+.hero-card{padding:32px}
+.hero-card .tag{font-family:'Cinzel', serif;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:2.5px;text-shadow:0 0 10px rgba(245, 200, 76, 0.4);margin-bottom:12px}
+.hero h1{font-family:'Cinzel', serif;font-size:clamp(44px,6.5vw,76px);line-height:.92;margin:0 0 16px;letter-spacing:1px;color:#fff8e7;text-shadow:0 4px 20px rgba(0,0,0,0.7)}
+.hero h1 span{color:var(--gold);text-shadow:0 0 20px rgba(245,200,76,0.5)}
+.hero h1 em{font-style:normal;color:var(--crimson);text-shadow:0 0 18px rgba(200,29,56,0.6)}
+.hero p{max-width:720px;color:#dce6df;font-size:17px;line-height:1.6}
+.hero-card h3{font-family:'Cinzel', serif;font-size:19px;letter-spacing:1.2px;color:var(--gold);margin-top:0;text-transform:uppercase}
+
+.insert-coin{
+  display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+  font-family:'Cinzel', serif;font-size:11px;font-weight:900;letter-spacing:1.5px;
+  color:var(--gold-light);background:rgba(200, 29, 56, 0.25);border:1px solid var(--gold2);
+  padding:6px 14px;border-radius:999px;
+}
+
+.game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:34px}
+
+.arcade-cabinet{
+  background:linear-gradient(180deg, #1b1216 0%, #0d1f17 55%, #07140e 100%);
+  border:2px solid var(--gold2);border-radius:24px;padding:20px;
+  box-shadow:0 24px 50px rgba(0,0,0,0.85),inset 0 0 0 1px rgba(245, 200, 76, 0.22),inset 0 1px 0 rgba(255,255,255,0.12);
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s, box-shadow .22s;
+}
+.arcade-cabinet:hover{
+  transform:translateY(-6px);border-color:var(--gold);
+  box-shadow:0 30px 60px rgba(0,0,0,0.9),0 0 30px rgba(245, 200, 76, 0.28),inset 0 0 0 1px rgba(245, 200, 76, 0.45);
+}
+
+.arcade-marquee{
+  background:linear-gradient(180deg, #241319 0%, #12090c 100%);
+  border:1.5px solid var(--gold);border-radius:12px;width:100%;text-align:center;
+  padding:12px 10px;box-shadow:0 6px 18px rgba(0,0,0,0.65), inset 0 0 16px rgba(245, 200, 76, 0.14);
+  margin-bottom:14px;
+}
+.arcade-marquee .tag{font-family:'Cinzel', serif;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:2.2px;display:block;margin-bottom:4px}
+.arcade-marquee h3{font-family:'Playfair Display', serif;margin:0;font-size:26px;font-weight:700;letter-spacing:1px;color:#fff8e7;text-shadow:0 2px 10px rgba(0,0,0,0.8)}
+
+.arcade-screen{
+  width:100%;height:142px;
+  background:radial-gradient(circle at 50% 45%, #166b43 0%, #093822 75%, #052114 100%);
+  border:3px solid var(--gold2);outline:4px solid #1c1014;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  margin-bottom:14px;box-shadow:inset 0 0 32px rgba(0,0,0,0.78);
+}
+.arcade-screen p{color:#f7f4eb;font-size:15px;font-weight:600;padding:0 20px;text-align:center;line-height:1.5;margin:0;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,0.85)}
+.arcade-screen::before{content:"";position:absolute;inset:8px;border:1px solid rgba(245, 200, 76, 0.32);border-radius:12px;pointer-events:none;z-index:1}
+.arcade-screen::after{content:"♠ ♥ ♦ ♣";position:absolute;bottom:8px;right:12px;font-size:12px;letter-spacing:4px;color:rgba(245, 200, 76, 0.28);pointer-events:none;z-index:1}
+
+.arcade-controls{
+  width:100%;background:linear-gradient(180deg, #1c1216 0%, #100a0d 100%);
+  border:1px solid rgba(245, 200, 76, 0.35);border-radius:999px;
+  display:flex;justify-content:space-between;align-items:center;padding:6px 14px;margin-bottom:4px;
+}
+
+.fiche-chip{
+  width:28px;height:28px;border-radius:50%;object-fit:contain;display:block;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,0.85));transition:transform .2s ease;
+}
+.arcade-cabinet:hover .fiche-chip{transform:rotate(15deg) scale(1.06)}
+
+.coin-slot{
+  font-family:'Cinzel', serif;font-size:10px;font-weight:900;letter-spacing:1.2px;
+  color:var(--gold);background:rgba(245, 200, 76, 0.08);border:1px solid rgba(245, 200, 76, 0.3);
+  padding:4px 10px;border-radius:999px;
+}
+.arcade-buttons{display:flex;gap:6px;align-items:center}
 .arcade-launch{width:100%;margin-top:10px}
-#gameArea{display:none;margin-top:20px}.game-screen{padding:22px;min-height:560px}
-.game-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
-.game-head h2{margin:0;font-size:30px}.stats{display:flex;gap:9px;flex-wrap:wrap}
-.stat{padding:8px 12px;background:#071226;border:1px solid #263b63;border-radius:10px;color:#cdd8f5;font-weight:800}
+
+#gameArea{display:none;margin-top:26px}
+.game-screen{padding:26px;min-height:560px}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid rgba(245, 200, 76, 0.3)}
+.game-head h2{font-family:'Cinzel', serif;margin:0;font-size:26px;letter-spacing:1px;color:var(--gold-light);text-shadow:0 2px 10px rgba(0,0,0,0.7)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{font-family:'Cinzel', serif;font-size:12px;padding:8px 14px;background:#081a12;border:1px solid var(--gold2);border-radius:999px;color:var(--gold-light);font-weight:700}
 .hidden{display:none!important}
 .center{text-align:center}
-.message{min-height:28px;color:#b9c6e7;font-weight:700;margin:10px}
-.message.win {
-  color:#36e58d; /* Verde per la vittoria */}
+.message{min-height:28px;color:#e8efe9;font-weight:700;font-size:17px;margin:12px}
+.notice{padding:12px 16px;border:1px solid rgba(245, 200, 76, 0.35);background:rgba(10, 28, 20, 0.85);border-radius:12px;color:#e4ece6;margin-bottom:16px}
 
-.message.lose {
-  color:#f02e53; /* Rosso per la sconfitta */}
-.notice{padding:12px 14px;border:1px solid #334d80;background:#0b1730;border-radius:12px;color:#c8d3ee;margin-bottom:14px}
-.board{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
-.card{width:82px;height:112px;border-radius:13px;border:3px solid #fff7;display:flex;flex-direction:column;align-items:center;justify-content:center;
- font-weight:1000;font-size:34px;box-shadow:0 8px 18px #0005;user-select:none;transition:.2s;position:relative}
-.card small{font-size:12px;text-transform:uppercase;letter-spacing:1px;position:absolute;top:7px;left:8px}
-.card.wild{background:linear-gradient(135deg,#e62e4f 0 25%,#e8b71d 25% 50%,#15a765 50% 75%,#1769ff 75%)}.card.red{background:#e62e4f}.card.blue{background:#1769ff}.card.green{background:#15a765}.card.yellow{background:#e8b71d;color:#151515}
-.joker-img{
-  width:125%;
-  height:125%;
-  object-fit:contain;
-  image-rendering:auto;
-}
-.card.playable{outline:4px solid #fff;box-shadow:0 0 0 7px #36e58d66,0 0 25px #36e58d;transform:translateY(-9px)}
+.card{width:84px;height:118px;border-radius:13px;border:3px solid #fff8e7;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cinzel', serif;font-weight:900;font-size:32px;box-shadow:0 10px 22px rgba(0,0,0,0.7);user-select:none;transition:.2s;position:relative}
+.card small{font-size:10px;text-transform:uppercase;letter-spacing:1px;position:absolute;top:7px;left:8px}
+.card.wild{background:linear-gradient(135deg,#c81d38 0 25%,#f5c84c 25% 50%,#0d7a49 50% 75%,#1d4ed8 75%)}
+.card.red{background:#c81d38}.card.blue{background:#1d4ed8}.card.green{background:#0d7a49}.card.yellow{background:#eab308;color:#1c1202}
+.joker-img{width:125%;height:125%;object-fit:contain}
+.card.playable{outline:3px solid var(--gold);box-shadow:0 0 0 6px rgba(245,200,76,0.35),0 0 24px var(--gold);transform:translateY(-10px)}
 .card.bot{animation:deal .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes deal{0%{opacity:0;transform:translateY(-80px) rotate(-8deg) scale(.7)}100%{opacity:1;transform:none}}
-.hand{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:25px 0}.bot-hand{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 22px}.card.back{background:linear-gradient(135deg,#102e6d,#15204c);border-color:#7897d6;color:#fff;overflow:hidden}.card.back:before{content:"p4rty";font-size:15px;letter-spacing:2px;opacity:.9;border:2px solid #ffffff77;padding:20px 7px;border-radius:8px;transform:rotate(-8deg)}
-#unoCenter{display:flex;flex-direction:column;align-items:center;gap:12px}.last-card{min-height:120px}
-/* Sfondo panno verde da poker per il gioco di Uno */
-#unoGame.poker-bg {
-  background: radial-gradient(circle at center, #1b5e20 0%, #0d3b11 100%);
-  border: 4px solid #2e7d32;
-  border-radius: 18px;
-  padding: 20px;
-  box-shadow: inset 0 0 50px rgba(0,0,0,0.6);
-}
-.alien-field{height:500px;border-radius:18px;background:radial-gradient(circle at 50% 15%,#172c58 0,transparent 30%),linear-gradient(180deg,#07162e,#07101f);
- border:1px solid #2a426d;position:relative;overflow:hidden;padding:0;touch-action:none}
-.alien-field:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 38px,#ffffff08 39px 40px);pointer-events:none}
-.ship{position:absolute;bottom:18px;width:190px;height:118px;border-radius:50% 50% 28% 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;
- font-weight:1000;border:4px solid;transition:.15s;z-index:2;box-shadow:0 14px 35px #0008,inset 0 0 25px #fff1}
-.ship:before{content:"";position:absolute;top:20px;width:90px;height:36px;border-radius:50%;border:3px solid currentColor;background:#ffffff12}
-.ship:after{content:"";position:absolute;bottom:-14px;width:110px;height:22px;border-radius:0 0 50% 50%;background:currentColor;opacity:.25;filter:blur(2px)}
-.ship.green{left:22px;background:#0c5d3d;border-color:#42ef9e;color:#42ef9e}.ship.gray{right:22px;background:#454c5c;border-color:#cbd3e3;color:#cbd3e3}
-.ship:hover{transform:scale(1.04)}.ship.hit{animation:hit .35s}
-@keyframes hit{50%{transform:scale(1.1)}}
-.alien{position:absolute;width:82px;height:92px;display:flex;align-items:center;justify-content:center;z-index:3;
- cursor:grab;user-select:none;touch-action:none;filter:drop-shadow(0 8px 12px #0009)}
-.alien.dragging{cursor:grabbing;filter:drop-shadow(0 12px 18px #000b) brightness(1.12);z-index:10}
+.hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:25px 0}
+.bot-hand{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 22px}
+.card.back{background:linear-gradient(135deg,#5e0b1a,#2b050c);border-color:var(--gold);color:var(--gold-light);overflow:hidden}
+.card.back:before{content:"p4rty";font-size:13px;letter-spacing:1px;opacity:.95;border:1.5px solid var(--gold);padding:20px 6px;border-radius:8px;transform:rotate(-8deg)}
+#unoCenter{display:flex;flex-direction:column;align-items:center;gap:12px}
+.last-card{min-height:120px}
+#unoGame.poker-bg{background:radial-gradient(circle at center, #166941 0%, #08331e 100%);border:4px solid var(--gold2);border-radius:20px;padding:22px;box-shadow:inset 0 0 60px rgba(0,0,0,0.75)}
+
+.alien-field{height:500px;border-radius:18px;background:radial-gradient(circle at 50% 15%,#163b2b 0,transparent 45%),linear-gradient(180deg,#071911,#040f0a);border:2px solid var(--gold2);position:relative;overflow:hidden;padding:0;touch-action:none}
+.ship{position:absolute;bottom:18px;width:190px;height:118px;border-radius:50% 50% 28% 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:4px solid;transition:.15s;z-index:2}
+.ship.green{left:22px;background:#0a4d34;border-color:var(--green);color:var(--green)}
+.ship.gray{right:22px;background:#3a3f52;border-color:#cbd3e3;color:#cbd3e3}
+.ship.hit{animation:hit .35s}
+@keyframes hit{50%{transform:scale(1.12)}}
+.alien{position:absolute;width:82px;height:92px;display:flex;align-items:center;justify-content:center;z-index:3;cursor:grab;user-select:none;touch-action:none}
+.alien.dragging{cursor:grabbing;z-index:10}
 .alien img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.tris{display:grid;grid-template-columns:repeat(3,100px);grid-template-rows:repeat(3,100px);gap:7px;justify-content:center;margin:25px auto}
-.cell{border:1px solid #385484;background:#0a1730;border-radius:12px;font-size:55px;font-weight:1000;color:#fff;display:flex;align-items:center;justify-content:center}
-.cell:hover{background:#162b52}.cell.x{color:#ff4d70}.cell.o{color:#4d8dff}
-.cat-layout{max-width:900px;margin:auto}.letter-box{height:130px;border-radius:20px;border:2px solid #31518b;background:linear-gradient(135deg,#0b1d40,#291027);
- display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:1000;letter-spacing:-4px;margin-bottom:18px}
-.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field label{display:block;color:#9faccc;font-size:13px;font-weight:800;margin-bottom:6px}
-.field input{width:100%;padding:12px;border-radius:10px;border:1px solid #334e7f;background:#071226;color:white;outline:none}
-.field input:focus{border-color:#5790ff;box-shadow:0 0 0 3px #1769ff22}
-.cat-log{margin-top:15px;max-height:160px;overflow:auto}.round-row{display:grid;grid-template-columns:60px 1fr 1fr 1fr 70px;gap:6px;padding:8px;border-bottom:1px solid #243858;font-size:13px}
-.pause{position:fixed;inset:0;background:#020712d9;backdrop-filter:blur(9px);z-index:100;display:flex;align-items:center;justify-content:center}
-.pause-box{background:#101e39;border:1px solid #385587;border-radius:24px;padding:40px;text-align:center;box-shadow:0 25px 70px #0009}.pause-box h2{font-size:50px;margin:0 0 8px}
-.toast{position:fixed;right:20px;bottom:20px;z-index:120;padding:12px 15px;border-radius:12px;background:#12223f;border:1px solid #385484;box-shadow:0 12px 30px #0007;opacity:0;transform:translateY(15px);transition:.25s}
+
+.tris{display:grid;grid-template-columns:repeat(3,104px);grid-template-rows:repeat(3,104px);gap:10px;justify-content:center;margin:25px auto}
+.cell{font-family:'Cinzel', serif;border:2px solid var(--gold2);background:#081c13;border-radius:14px;font-size:52px;font-weight:900;color:#fff8e7;display:flex;align-items:center;justify-content:center}
+.cell.x{color:#ff4d6d}.cell.o{color:var(--gold)}
+
+.cat-layout{max-width:900px;margin:auto}
+.letter-box{font-family:'Cinzel', serif;height:130px;border-radius:20px;border:2px solid var(--gold);background:radial-gradient(circle at center, #261218 0%, #0c0608 100%);display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:900;color:var(--gold-light);margin-bottom:18px}
+.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field label{font-family:'Cinzel', serif;display:block;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1.2px;margin-bottom:6px}
+.field input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--gold2);background:#071710;color:white;font-size:16px;font-weight:600}
+.cat-log{margin-top:15px;max-height:180px;overflow:auto}
+.round-row{display:grid;grid-template-columns:60px 1fr 1fr 1fr 80px;gap:8px;padding:8px;border-bottom:1px solid rgba(245, 200, 76, 0.2);font-size:14px}
+
+.pause{position:fixed;inset:0;background:rgba(4, 10, 7, 0.88);backdrop-filter:blur(10px);z-index:100;display:flex;align-items:center;justify-content:center}
+.pause-box{background:linear-gradient(160deg, #1f1116, #091a12);border:2px solid var(--gold);border-radius:24px;padding:42px;text-align:center}
+.pause-box h2{font-family:'Cinzel', serif;font-size:44px;margin:0 0 10px;color:var(--gold-light)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:120;padding:12px 18px;border-radius:999px;background:#12291f;border:1.5px solid var(--gold);color:#fff8e7;opacity:0;transform:translateY(15px);transition:.25s}
 .toast.show{opacity:1;transform:none}
-/* ===== FORZA QUATTRO ===== */
+
 .c4-wrap{max-width:760px;margin:auto}
-.c4-board{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;background:#0b2e78;border:5px solid #315da8;border-radius:18px;padding:10px;box-shadow:inset 0 0 30px #0008,0 15px 35px #0006;max-width:620px;margin:22px auto}
-.c4-cell{aspect-ratio:1;border:0;border-radius:50%;background:#07101f;box-shadow:inset 0 4px 8px #0009;position:relative;padding:0;cursor:pointer}
-.c4-cell.x{background:#ff3158;box-shadow:inset 0 3px 8px #8b0927,0 0 10px #ff315866}
-.c4-cell.o{background:#ffd84d;box-shadow:inset 0 3px 8px #9c7900,0 0 10px #ffd84d66}
+.c4-board{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;background:linear-gradient(180deg, #1b4332 0%, #081c15 100%);border:4px solid var(--gold);border-radius:18px;padding:12px;max-width:620px;margin:22px auto}
+.c4-cell{aspect-ratio:1;border:0;border-radius:50%;background:#040d09;position:relative;padding:0;cursor:pointer}
+.c4-cell.x{background:var(--crimson)}.c4-cell.o{background:var(--gold)}
 .c4-cell.win{animation:c4Win .65s ease-in-out infinite alternate;z-index:2}
 @keyframes c4Win{from{transform:scale(1)}to{transform:scale(1.13);filter:brightness(1.35)}}
 .c4-board.win-board{position:relative}
-.c4-line{position:absolute;height:8px;background:#fff;border-radius:8px;box-shadow:0 0 12px #fff,0 0 25px #fff;transform-origin:left center;z-index:5;pointer-events:none;animation:c4Line .75s cubic-bezier(.2,.8,.2,1) forwards}
+.c4-line{position:absolute;height:8px;background:#fff8e7;border-radius:8px;transform-origin:left center;z-index:5;pointer-events:none;animation:c4Line .75s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes c4Line{from{transform:rotate(var(--c4-angle)) scaleX(0)}to{transform:rotate(var(--c4-angle)) scaleX(1)}}
 
-/* ===== SCALE E SERPENTI ===== */
 .snake-wrap{max-width:900px;margin:auto}
-#snakeDice{display:inline-block;transform-style:preserve-3d}
+#snakeDice{display:inline-block}
 #snakeDice.rolling{animation:snakeDiceRoll .7s ease-in-out}
-@keyframes snakeDiceRoll{
-  0%{transform:rotate(0deg) scale(1)}
-  20%{transform:rotate(75deg) scale(1.12)}
-  45%{transform:rotate(180deg) scale(.92)}
-  70%{transform:rotate(285deg) scale(1.12)}
-  100%{transform:rotate(360deg) scale(1)}
-}
+@keyframes snakeDiceRoll{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 .snake-layout{display:grid;grid-template-columns:minmax(420px,620px) 1fr;gap:20px;align-items:start}
-.snake-board{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);width:620px;height:620px;max-width:100%;margin:auto;border:5px solid #31518b;border-radius:16px;overflow:hidden;background:#07101f;box-shadow:0 15px 35px #0007}
-.snake-cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid #29446f;font-weight:900;font-size:12px;background:#102346}
-.snake-cell:nth-child(even){background:#0d1d39}
-.snake-cell .num{position:absolute;top:3px;left:4px;color:#91a8d5;font-size:10px}
-.snake-piece{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:1000;border:2px solid #fff9;box-shadow:0 3px 7px #0009;position:absolute;z-index:4}
-.snake-piece.p0{background:#ff3158}.snake-piece.p1{background:#36e58d}.snake-piece.p2{background:#1769ff}.snake-piece.p3{background:#ffd84d;color:#151515}
-.snake-side{background:#0b1730;border:1px solid #2d4773;border-radius:16px;padding:15px}
+.snake-board{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);width:620px;height:620px;max-width:100%;margin:auto;border:4px solid var(--gold);border-radius:16px;overflow:hidden;background:#06140e}
+.snake-cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid rgba(245, 200, 76, 0.18);font-weight:900;font-size:12px;background:#0e2b1e}
+.snake-cell:nth-child(even){background:#1c1115}
+.snake-cell .num{position:absolute;top:3px;left:4px;color:var(--gold-light);font-size:10px}
+.snake-piece{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;border:2px solid #fff8e7;position:absolute;z-index:4}
+.snake-piece.p0{background:var(--crimson)}.snake-piece.p1{background:var(--green);color:#06120c}.snake-piece.p2{background:#38bdf8;color:#051017}.snake-piece.p3{background:var(--gold);color:#1c1202}
+.snake-side{background:#0b1f16;border:1px solid var(--gold2);border-radius:16px;padding:15px}
 .snake-players{display:grid;gap:8px;margin:12px 0}
-.snake-player{padding:9px 10px;border:1px solid #2b436b;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
-.snake-player.active{border-color:#fff;box-shadow:0 0 12px #fff3}
-.snake-log{max-height:180px;overflow:auto;font-size:12px;color:#aebbd8;line-height:1.5}
-.snake-legend{font-size:12px;color:var(--muted);line-height:1.6}
-.snake-ladder,.snake-snake{position:absolute;pointer-events:none;z-index:2}
-.snake-ladder{position:absolute;inset:8% 22%;display:flex;align-items:center;justify-content:center;font-size:38px;line-height:1;z-index:2;pointer-events:none;text-shadow:0 2px 5px #000;transform:rotate(-8deg)}
-.snake-ladder:before,.snake-ladder:after{display:none}
-.snake-ladder:before{top:15%}.snake-ladder:after{bottom:15%}
-.snake-snake{position:absolute;inset:4% 8%;display:flex;align-items:center;justify-content:center;font-size:38px;line-height:1;z-index:2;pointer-events:none;text-shadow:0 2px 5px #000;transform:rotate(-8deg)}
+.snake-player{padding:9px 10px;border:1px solid rgba(245, 200, 76, 0.25);border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.snake-player.active{border-color:var(--gold)}
+.snake-log{max-height:180px;overflow:auto;font-size:13px;color:#cfe0d6;line-height:1.5}
+.snake-legend{font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px}
+.snake-ladder,.snake-snake{position:absolute;inset:8%;display:flex;align-items:center;justify-content:center;font-size:30px;pointer-events:none}
+
 @media(max-width:800px){
-  .snake-layout{grid-template-columns:1fr}
-  .snake-board{width:100%;height:auto;aspect-ratio:1;max-width:620px;margin:auto}
+  .snake-layout,.hero,.game-grid,.inputs{grid-template-columns:1fr}
+  .snake-board{width:100%;height:auto;aspect-ratio:1}
 }
-@media(max-width:800px){.hero{grid-template-columns:1fr}.game-grid{grid-template-columns:1fr}.inputs{grid-template-columns:1fr}.alien-field{height:430px;padding:0}.ship{width:135px;height:92px}.ship.green{left:10px}.ship.gray{right:10px}.alien{width:68px;height:76px}.tris{grid-template-columns:repeat(3,80px);grid-template-rows:repeat(3,80px)}}
 
-/* ===== TEMA WII ===== */
 body.light-theme{
-  --blue:#2aa9d6;
-  --blue2:#6fc8e8;
-  --red:#e74b58;
-  --red2:#bd3340;
-  --bg:#eef0f4;
-  --panel:#ffffff;
-  --panel2:#f7f8fa;
-  --text:#4d5660;
-  --muted:#7c8790;
-  --green:#43c78b;
-  --gray:#b9bec4;
-  --yellow:#f4cf52;
-
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(120,130,140,.055) 0px,
-      rgba(120,130,140,.055) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    linear-gradient(180deg,#fbfbfc 0%,#e9ebef 100%);
-  color:var(--text);
+  --gold:#b8860b;--gold2:#d4af37;--bg:#f7f4ec;--text:#262118;--muted:#695f4d;
+  background:linear-gradient(180deg, #fcfaf5 0%, #efe9dc 100%);color:var(--text);
 }
-
-body.light-theme .topbar{
-  background:rgba(250,251,252,.94);
-  border-bottom:1px solid #cbd0d5;
-  box-shadow:0 2px 10px rgba(80,90,100,.12);
-  backdrop-filter:blur(10px);
+body.light-theme .topbar,body.light-theme .hero-card,body.light-theme .game-screen,body.light-theme .arcade-cabinet{
+  background:#fff;border-color:#d4af37;color:#262118;
 }
-
-body.light-theme .logo{color:#68737c}
-body.light-theme .logo span{color:#2aa9d6}
-body.light-theme .logo b{color:#e74b58}
-
-body.light-theme .btn{
-  color:#59646d;
-  background:linear-gradient(180deg,#ffffff 0%,#e5e8eb 100%);
-  border:1px solid #bcc4ca;
-  border-radius:18px;
-  box-shadow:0 2px 5px rgba(70,80,90,.14),inset 0 1px 1px #fff;
-}
-body.light-theme .btn:hover{
-  filter:none;
-  transform:translateY(-1px);
-  box-shadow:0 4px 8px rgba(70,80,90,.18),inset 0 1px 1px #fff;
-}
-body.light-theme .btn.primary{
-  color:#fff;
-  background:linear-gradient(180deg,#55c9ec 0%,#239bc5 100%);
-  border-color:#178aad;
-}
-body.light-theme .btn.danger{
-  color:#fff;
-  background:linear-gradient(180deg,#f27782 0%,#d94b59 100%);
-  border-color:#c83d4c;
-}
-
-body.light-theme main{padding-top:30px}
-
-body.light-theme .hero-card,
-body.light-theme .game-card,
-body.light-theme .game-screen{
-  background:linear-gradient(180deg,#ffffff 0%,#f1f3f5 100%);
-  border:1px solid #c7cdd2;
-  border-radius:20px;
-  box-shadow:0 7px 20px rgba(80,90,100,.14),inset 0 1px 0 #fff;
-}
-
-body.light-theme .hero h1{color:#68727a}
-body.light-theme .hero h1 em{color:#e74b58}
-body.light-theme .hero p{color:#68747d}
-
-body.light-theme .arcade-cabinet{
-  background:linear-gradient(180deg,#fafbfc 0%,#e2e5e8 100%);
-  border:1px solid #bfc5ca;
-  border-radius:18px;
-  padding:14px;
-  box-shadow:0 8px 20px rgba(80,90,100,.18),inset 0 1px 0 #fff;
-}
-body.light-theme .arcade-cabinet:hover{
-  transform:translateY(-3px);
-  border-color:var(--accent);
-}
-body.light-theme .arcade-marquee{
-  background:linear-gradient(180deg,#ffffff,#eef0f2);
-  border:1px solid color-mix(in srgb,var(--accent) 55%,#bfc5ca);
-  border-radius:13px;
-  box-shadow:0 2px 8px rgba(80,90,100,.12),inset 0 1px #fff;
-}
-body.light-theme .arcade-marquee h3{
-  color:#59646c;
-  text-shadow:none;
-}
-body.light-theme .arcade-marquee .tag{color:var(--accent)}
-
-body.light-theme .arcade-screen{
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(120,130,140,.08) 0px,
-      rgba(120,130,140,.08) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    linear-gradient(180deg,#f8f9fa,#e8ebee);
-  border:1px solid #c3c9ce;
-  border-radius:12px;
-  box-shadow:inset 0 1px 8px rgba(100,110,120,.12);
-}
-body.light-theme .arcade-screen p{
-  color:#68747c;
-}
-body.light-theme .arcade-screen::after{
-  background:linear-gradient(rgba(255,255,255,0) 50%,rgba(100,110,120,.035) 50%);
-  background-size:100% 4px;
-}
-body.light-theme .arcade-joystick{
-  background:radial-gradient(circle at 30% 30%,#f38a92,#d74b59);
-  border-color:#fff;
-  box-shadow:0 3px 6px rgba(80,80,80,.25);
-}
-body.light-theme .arcade-btn-dot{
-  box-shadow:0 2px 5px rgba(80,80,80,.2);
-  border-color:#fff;
-}
-
-body.light-theme .game-head h2{color:#59646d}
-body.light-theme .stat{
-  background:linear-gradient(#fff,#edf0f2);
-  border:1px solid #c5ccd1;
-  color:#64717a;
-}
-body.light-theme .message{color:#68747d}
-body.light-theme .notice{
-  background:linear-gradient(#fff,#f0f2f4);
-  border:1px solid #c8ced3;
-  color:#68747d;
-}
-body.light-theme .field label{color:#707b84}
-body.light-theme .field input{
-  background:#fff;
-  color:#4d5660;
-  border:1px solid #c1c8ce;
-}
-body.light-theme .field input:focus{
-  border-color:#43afd4;
-  box-shadow:0 0 0 3px rgba(42,169,214,.16);
-}
-
-body.light-theme .pause{
-  background:rgba(235,239,243,.72);
-  backdrop-filter:blur(8px);
-}
-body.light-theme .pause-box{
-  background:linear-gradient(180deg,#fff,#edf0f2);
-  border:1px solid #c1c8ce;
-  color:#59646d;
-  border-radius:22px;
-  box-shadow:0 18px 45px rgba(70,80,90,.25),inset 0 1px #fff;
-}
-body.light-theme .toast{
-  background:#fff;
-  border:1px solid #c2c9cf;
-  color:#59646d;
-  box-shadow:0 8px 22px rgba(70,80,90,.2);
-}
-
-/* Giochi: resa chiara coerente col Wii Menu */
-body.light-theme .tris .cell,
-body.light-theme .cell{
-  background:linear-gradient(180deg,#fff,#e8ebee);
-  border:1px solid #c0c7cc;
-  color:#5b6670;
-  box-shadow:0 2px 5px rgba(70,80,90,.12);
-}
-body.light-theme .cell:hover{background:#f7f9fa}
-body.light-theme .cell.x{color:#e74b58}
-body.light-theme .cell.o{color:#2aa9d6}
-
-body.light-theme .letter-box{
-  background:linear-gradient(180deg,#fff,#e8ebee);
-  border:1px solid #c1c8ce;
-  color:#69747c;
-  box-shadow:inset 0 1px #fff,0 5px 12px rgba(70,80,90,.1);
-}
-
-body.light-theme .c4-board{
-  background:#45a9d1;
-  border-color:#77c6df;
-  box-shadow:inset 0 0 20px rgba(50,110,135,.25),0 10px 22px rgba(70,80,90,.16);
-}
-body.light-theme .c4-cell{
-  background:#eef0f2;
-  box-shadow:inset 0 3px 6px rgba(70,80,90,.2);
-}
-body.light-theme .c4-cell.x{
-  background:#e95a66;
-  box-shadow:inset 0 3px 7px #a72f3a,0 0 7px rgba(233,90,102,.35);
-}
-body.light-theme .c4-cell.o{
-  background:#f2d45b;
-  box-shadow:inset 0 3px 7px #b39829,0 0 7px rgba(242,212,91,.35);
-}
-
-body.light-theme .snake-board{
-  background:#e9ecef;
-  border-color:#bfc6cc;
-  box-shadow:0 10px 25px rgba(70,80,90,.18);
-}
-body.light-theme .snake-cell{
-  background:#f7f8f9;
-  border-color:#cdd2d6;
-}
-body.light-theme .snake-cell:nth-child(even){background:#e9edf0}
-body.light-theme .snake-cell .num{color:#78838b}
-body.light-theme .snake-side{
-  background:linear-gradient(180deg,#fff,#edf0f2);
-  border-color:#c5ccd1;
-}
-body.light-theme .snake-player{
-  border-color:#ccd2d7;
-}
-body.light-theme .snake-player.active{
-  border-color:#48afd1;
-  box-shadow:0 0 10px rgba(42,169,214,.2);
-}
-body.light-theme .snake-legend,
-body.light-theme .snake-log{color:#707b84}
-
-body.light-theme #unoGame.poker-bg{
-  background:radial-gradient(circle at center,#5c9c72 0%,#3f7855 100%);
-  border-color:#72aa86;
-}
-
+body.light-theme .arcade-marquee,body.light-theme .arcade-controls{background:#faf6ee;color:#262118}
+body.light-theme .arcade-marquee h3,body.light-theme .hero h1{color:#262118;text-shadow:none}
+body.light-theme .hero p{color:#4f4739}
 </style>
 </head>
 <body>
@@ -487,7 +333,7 @@ body.light-theme #unoGame.poker-bg{
   <div class="logo">p<span>4</span>rty<b>.</b></div>
   <img class="topbar-gif" src="spammy.gif" alt="">
   <div class="top-actions">
-    <span id="musicState">♪ musica pronta</span>
+    <span id="musicState">♪ LOUNGE JAZZ READY</span>
     <button class="btn small" id="musicBtn">Avvia musica</button>
     <button class="btn small" id="themeBtn">☀ Tema Wii</button>
     <button class="btn small danger" id="pauseBtn">Ⅱ Pausa</button>
@@ -497,139 +343,109 @@ body.light-theme #unoGame.poker-bg{
 <main>
 <section class="hero">
   <div class="hero-card">
-    <div class="tag">GAME NIGHT · 4 GIOCHI</div>
+    <div class="tag">♦ GRAND CASINO · 6 TAVOLI VIP ♦</div>
     <h1>p<span>4</span>rty<em>.</em></h1>
-    <p>Una raccolta di minigiochi da giocare direttamente nel browser: carte, alieni, tris e Nomi Cose Città. Tutto in una palette blu-rossa.</p>
-    <button class="btn primary" onclick="scrollToGames()">Scegli un gioco ↓</button>
+    <p>Benvenuto nel salone privato: accomodati ai tavoli verdi per sfide di carte, strategia, riflessi e parole. Puntata minima: zero—divertimento illimitato nel browser.</p>
+    <button class="btn primary" onclick="scrollToGames()">Scegli un tavolo ↓</button>
   </div>
   <div class="hero-card">
-    <h3>Come funziona</h3>
+    <h3>Regole del Salone</h3>
     <p style="color:var(--muted);line-height:1.6">Scegli una modalità. La musica parte dopo la prima interazione. <b>Pausa</b> ferma la musica e riproduce <code>pause.ogg</code>.</p>
-    <div class="notice">I punteggi sono locali: nessun account e nessun server.</div>
+    <div class="notice">Fiches e punteggi sono locali: nessun account e nessun server.</div>
+    <span class="insert-coin">♠ VIP HIGH ROLLER · FREE CHIPS ♣</span>
   </div>
 </section>
 
-<!-- SEZIONE CABINATI ARCADE -->
 <section id="games" class="game-grid">
-  <!-- CABINATO 1: UNO! -->
-  <div class="arcade-cabinet" style="--accent:#ff3158">
-    <div class="arcade-marquee">
-      <span class="tag">01 · CARTE</span>
-      <h3>UNO!</h3>
-    </div>
-    <div class="arcade-screen">
-      <p>Il bot mette una carta. Puoi giocare quelle dello stesso colore o numero.</p>
-    </div>
+  <div class="arcade-cabinet">
+    <div class="arcade-marquee"><span class="tag">TAVOLO 01 · CARTE</span><h3>UNO!</h3></div>
+    <div class="arcade-screen"><p>Il croupier mette una carta sul panno verde. Rispondi con lo stesso colore o numero.</p></div>
     <div class="arcade-controls">
-      <div class="arcade-joystick"></div>
+      <img class="fiche-chip" data-suit="heart" alt="">
+      <div class="coin-slot">MIN BET: FREE</div>
       <div class="arcade-buttons">
-        <div class="arcade-btn-dot"></div>
-        <div class="arcade-btn-dot"></div>
+        <img class="fiche-chip" data-suit="heart" alt="">
+        <img class="fiche-chip" data-suit="diamond" alt="">
       </div>
     </div>
-    <button class="btn primary arcade-launch" onclick="openGame('uno')">GIOCA</button>
+    <button class="btn primary arcade-launch" onclick="openGame('uno')">GIOCA AL TAVOLO</button>
   </div>
 
-  <!-- CABINATO 2: ALIEN COLORS -->
-  <div class="arcade-cabinet" style="--accent:#36e58d">
-    <div class="arcade-marquee">
-      <span class="tag">02 · RIFLESSI</span>
-      <h3>Alien Colors</h3>
-    </div>
-    <div class="arcade-screen">
-      <p>Ogni alieno va nella navicella del suo colore. Velocità in aumento!</p>
-    </div>
+  <div class="arcade-cabinet">
+    <div class="arcade-marquee"><span class="tag">TAVOLO 02 · RIFLESSI</span><h3>Alien Colors</h3></div>
+    <div class="arcade-screen"><p>Ogni alieno va nella navicella del suo colore. Velocità in aumento!</p></div>
     <div class="arcade-controls">
-      <div class="arcade-joystick"></div>
+      <img class="fiche-chip" data-suit="club" alt="">
+      <div class="coin-slot">MIN BET: FREE</div>
       <div class="arcade-buttons">
-        <div class="arcade-btn-dot"></div>
-        <div class="arcade-btn-dot"></div>
+        <img class="fiche-chip" data-suit="club" alt="">
+        <img class="fiche-chip" data-suit="spade" alt="">
       </div>
     </div>
-    <button class="btn primary arcade-launch" onclick="openGame('alien')">GIOCA</button>
+    <button class="btn primary arcade-launch" onclick="openGame('alien')">GIOCA AL TAVOLO</button>
   </div>
 
-  <!-- CABINATO 3: TRIS -->
-  <div class="arcade-cabinet" style="--accent:#1769ff">
-    <div class="arcade-marquee">
-      <span class="tag">03 · CLASSICO</span>
-      <h3>Tris</h3>
-    </div>
-    <div class="arcade-screen">
-      <p>Gioca contro il bot a X e O. Tre caselle in fila per vincere.</p>
-    </div>
+  <div class="arcade-cabinet">
+    <div class="arcade-marquee"><span class="tag">TAVOLO 03 · CLASSICO</span><h3>Tris</h3></div>
+    <div class="arcade-screen"><p>Sfida il banco a X e O. Tre caselle in fila per incassare la mano.</p></div>
     <div class="arcade-controls">
-      <div class="arcade-joystick"></div>
+      <img class="fiche-chip" data-suit="spade" alt="">
+      <div class="coin-slot">MIN BET: FREE</div>
       <div class="arcade-buttons">
-        <div class="arcade-btn-dot"></div>
-        <div class="arcade-btn-dot"></div>
+        <img class="fiche-chip" data-suit="spade" alt="">
+        <img class="fiche-chip" data-suit="heart" alt="">
       </div>
     </div>
-    <button class="btn primary arcade-launch" onclick="openGame('tris')">GIOCA</button>
+    <button class="btn primary arcade-launch" onclick="openGame('tris')">GIOCA AL TAVOLO</button>
   </div>
 
-  <!-- CABINATO 4: NOMI COSE CITTÀ -->
-  <div class="arcade-cabinet" style="--accent:#ff3158">
-    <div class="arcade-marquee">
-      <span class="tag">04 · PAROLE</span>
-      <h3>Nomi Cose Città</h3>
-    </div>
-    <div class="arcade-screen">
-      <p>Estrai una lettera casuale e inserisci una parola per categoria.</p>
-    </div>
+  <div class="arcade-cabinet">
+    <div class="arcade-marquee"><span class="tag">TAVOLO 04 · PAROLE</span><h3>Nomi Cose Città</h3></div>
+    <div class="arcade-screen"><p>Estrai una lettera casuale dalla roulette e inserisci una parola per categoria.</p></div>
     <div class="arcade-controls">
-      <div class="arcade-joystick"></div>
+      <img class="fiche-chip" data-suit="diamond" alt="">
+      <div class="coin-slot">MIN BET: FREE</div>
       <div class="arcade-buttons">
-        <div class="arcade-btn-dot"></div>
-        <div class="arcade-btn-dot"></div>
+        <img class="fiche-chip" data-suit="diamond" alt="">
+        <img class="fiche-chip" data-suit="club" alt="">
       </div>
     </div>
-    <button class="btn primary arcade-launch" onclick="openGame('cat')">GIOCA</button>
+    <button class="btn primary arcade-launch" onclick="openGame('cat')">GIOCA AL TAVOLO</button>
   </div>
 
-    <!-- CABINATO 5: FORZA QUATTRO -->
-  <div class="arcade-cabinet" style="--accent:#ffd84d">
-    <div class="arcade-marquee">
-      <span class="tag">05 · STRATEGIA</span>
-      <h3>Forza Quattro</h3>
-    </div>
-    <div class="arcade-screen">
-      <p>Impila i tuoi gettoni: quattro in fila per vincere.</p>
-    </div>
+  <div class="arcade-cabinet">
+    <div class="arcade-marquee"><span class="tag">TAVOLO 05 · STRATEGIA</span><h3>Forza Quattro</h3></div>
+    <div class="arcade-screen"><p>Impila le tue fiches: quattro in fila per vincere il piatto.</p></div>
     <div class="arcade-controls">
-      <div class="arcade-joystick"></div>
+      <img class="fiche-chip" data-suit="heart" alt="">
+      <div class="coin-slot">MIN BET: FREE</div>
       <div class="arcade-buttons">
-        <div class="arcade-btn-dot"></div>
-        <div class="arcade-btn-dot"></div>
+        <img class="fiche-chip" data-suit="spade" alt="">
+        <img class="fiche-chip" data-suit="diamond" alt="">
       </div>
     </div>
-    <button class="btn primary arcade-launch" onclick="openGame('c4')">GIOCA</button>
+    <button class="btn primary arcade-launch" onclick="openGame('c4')">GIOCA AL TAVOLO</button>
   </div>
 
-  <!-- CABINATO 6: SCALE E SERPENTI -->
-  <div class="arcade-cabinet" style="--accent:#36e58d">
-    <div class="arcade-marquee">
-      <span class="tag">06 · DADI</span>
-      <h3>Scale e Serpenti</h3>
-    </div>
-    <div class="arcade-screen">
-      <p>Arriva alla casella 100 prima dei 3 bot. Le scale aiutano, i serpenti fanno tornare indietro.</p>
-    </div>
+  <div class="arcade-cabinet">
+    <div class="arcade-marquee"><span class="tag">TAVOLO 06 · DADI</span><h3>Scale e Serpenti</h3></div>
+    <div class="arcade-screen"><p>Lancia i dadi e arriva alla casella 100 prima dei 3 avversari al tavolo.</p></div>
     <div class="arcade-controls">
-      <div class="arcade-joystick"></div>
+      <img class="fiche-chip" data-suit="club" alt="">
+      <div class="coin-slot">MIN BET: FREE</div>
       <div class="arcade-buttons">
-        <div class="arcade-btn-dot"></div>
-        <div class="arcade-btn-dot"></div>
+        <img class="fiche-chip" data-suit="heart" alt="">
+        <img class="fiche-chip" data-suit="club" alt="">
       </div>
     </div>
-    <button class="btn primary arcade-launch" onclick="openGame('snake')">GIOCA</button>
+    <button class="btn primary arcade-launch" onclick="openGame('snake')">GIOCA AL TAVOLO</button>
   </div>
-
 </section>
+
 <section id="gameArea">
   <div class="game-screen">
     <div class="game-head">
-      <div><button class="btn small" onclick="closeGame()">← Giochi</button><h2 id="gameTitle" style="display:inline;margin-left:10px"></h2></div>
+      <div><button class="btn small" onclick="closeGame()">← Salone</button><h2 id="gameTitle" style="display:inline;margin-left:12px"></h2></div>
       <div class="stats" id="gameStats"></div>
     </div>
 
@@ -643,15 +459,19 @@ body.light-theme #unoGame.poker-bg{
         <div id="unoMessage" class="message"></div>
       </div>
       <div class="hand" id="unoHand"></div>
-      <div class="center"><button class="btn" onclick="unoDraw()">Pesca carta</button> <button class="btn" id="unoPass" onclick="unoPass()" disabled>Passa turno</button> <button class="btn danger" onclick="startUno()">Nuova partita</button></div>
+      <div class="center">
+        <button class="btn" onclick="unoDraw()">Pesca carta</button>
+        <button class="btn" id="unoPass" onclick="unoPass()" disabled>Passa turno</button>
+        <button class="btn danger" onclick="startUno()">Nuova partita</button>
+      </div>
     </div>
 
     <div id="alienGame" class="hidden">
-      <div class="notice center">Trascina ogni alieno che arriva <b>dall'alto</b> nella navicella del suo colore. Se lo lasci andare nella navicella sbagliata perdi punti.</div>
+      <div class="notice center">Trascina ogni alieno che arriva <b>dall'alto</b> nella navicella del suo colore.</div>
       <div class="alien-field" id="alienField">
-        <button class="ship green" id="shipGreen" data-color="green" type="button"></button>
+        <button class="ship green" id="shipGreen" data-color="green" type="button">VERDE</button>
         <div id="alienSpawn"></div>
-        <button class="ship gray" id="shipGray" data-color="gray" type="button"></button>
+        <button class="ship gray" id="shipGray" data-color="gray" type="button">GRIGIO</button>
       </div>
       <div class="center message" id="alienMessage"></div>
       <div class="center"><button class="btn danger" onclick="startAlien()">Nuova partita</button></div>
@@ -673,13 +493,17 @@ body.light-theme #unoGame.poker-bg{
           <div class="field"><label>COSA</label><input id="catCosa" autocomplete="off"></div>
           <div class="field"><label>CITTÀ</label><input id="catCitta" autocomplete="off"></div>
         </div>
-        <div class="center" style="margin-top:15px"><button class="btn primary" id="catSubmit" onclick="submitCat()" disabled>Conferma risposte</button> <button class="btn" onclick="drawLetter()">Estrai lettera</button> <button class="btn danger" onclick="startCat()">Nuova partita</button></div>
+        <div class="center" style="margin-top:15px">
+          <button class="btn primary" id="catSubmit" onclick="submitCat()" disabled>Conferma risposte</button>
+          <button class="btn" onclick="drawLetter()">Estrai lettera</button>
+          <button class="btn danger" onclick="startCat()">Nuova partita</button>
+        </div>
         <div class="cat-log" id="catLog"></div>
       </div>
     </div>
 
     <div id="c4Game" class="hidden center">
-      <div class="notice">Sei <b>rosso</b>. Il bot è <b>giallo</b>. Clicca una colonna per far cadere il tuo gettone.</div>
+      <div class="notice">Sei <b>rosso</b>. Il bot è <b>oro</b>. Clicca una colonna per far cadere la tua fiche.</div>
       <div class="c4-wrap">
         <div class="c4-board" id="c4Board"></div>
         <div class="message" id="c4Message">Tocca una colonna per giocare.</div>
@@ -687,27 +511,25 @@ body.light-theme #unoGame.poker-bg{
       </div>
     </div>
 
-   <div id="snakeGame" class="hidden">
+    <div id="snakeGame" class="hidden">
       <div class="snake-wrap">
         <div class="notice center">Tu sei il rosso. Contro di te giocano <b>3 bot</b>. Tira il dado e raggiungi la casella 100.</div>
         <div class="snake-layout">
           <div class="snake-board" id="snakeBoard"></div>
           <div class="snake-side">
             <div class="center">
-              <div id="snakeDice" style="font-size:48px;font-weight:1000">🎲</div>
+              <div id="snakeDice" style="font-size:48px;font-weight:900">🎲</div>
               <button class="btn primary" id="snakeRoll" onclick="snakeRollDice()">Tira il dado</button>
               <button class="btn danger" onclick="startSnake()" style="margin-top:8px">Nuova partita</button>
             </div>
             <div class="snake-players" id="snakePlayers"></div>
             <div class="snake-log" id="snakeLog"></div>
-            <div class="snake-legend">
-              <b>Scale:</b> sali direttamente.<br>
-              <b>Serpenti:</b> scendi alla coda.
-            </div>
+            <div class="snake-legend"><b>Scale:</b> sali direttamente.<br><b>Serpenti:</b> scendi alla coda.</div>
           </div>
         </div>
         <div class="message center" id="snakeMessage"></div>
       </div>
+    </div>
   </div>
 </section>
 </main>
@@ -718,162 +540,122 @@ body.light-theme #unoGame.poker-bg{
 <div class="toast" id="toast"></div>
 
 <audio id="bgMusic" src="03 Rocket Jump Waltz.mp3" preload="auto"></audio>
-<audio id="muleMusic" src="12. M.U.L.E (Bitblaster Mix).mp3" preload="auto"></audio>  
+<audio id="muleMusic" src="12. M.U.L.E (Bitblaster Mix).mp3" preload="auto"></audio>
 <audio id="ConfrontationMusic" src="Confrontation - Moderato 2009.mp3" preload="auto"></audio>
 <audio id="pauseSound" src="pause.ogg" preload="auto"></audio>
 <audio id="winMusic" src="Your_team_won.wav" preload="auto"></audio>
 <audio id="lostMusic" src="Your_team_lost.wav" preload="auto"></audio>
 
 <script>
-function $(id){
-  return document.getElementById(id);
-}
-  
-const bg=$("bgMusic"), mule=$("muleMusic"), confrontation=$("ConfrontationMusic"), pauseSnd=$("pauseSound"), winSnd = $("winMusic"), lostSnd=$("lostMusic");
-let currentGame=null, paused=false, musicStarted=false, currentTrack="rocket";
-  
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(window._toast);window._toast=setTimeout(()=>e.classList.remove("show"),1800)}
+const $ = (id) => document.getElementById(id);
 
+(function initSuitFiches(){
+  const img = new Image();
+  img.src = "Fiches.png";
+  img.onload = () => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const suits = {
+      heart:   { cx: w * 0.130, cy: h * 0.500, r: h * 0.355 },
+      spade:   { cx: w * 0.376, cy: h * 0.500, r: h * 0.355 },
+      diamond: { cx: w * 0.623, cy: h * 0.500, r: h * 0.355 },
+      club:    { cx: w * 0.870, cy: h * 0.500, r: h * 0.355 }
+    };
+    const outSize = 64;
+    const urls = {};
+    for (const [key, s] of Object.entries(suits)) {
+      const canvas = document.createElement("canvas");
+      canvas.width = outSize;
+      canvas.height = outSize;
+      const ctx = canvas.getContext("2d");
+      ctx.beginPath();
+      ctx.arc(outSize / 2, outSize / 2, outSize / 2 - 1, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, s.cx - s.r, s.cy - s.r, s.r * 2, s.r * 2, 0, 0, outSize, outSize);
+      urls[key] = canvas.toDataURL("image/png");
+    }
+    document.querySelectorAll(".fiche-chip").forEach(el => {
+      const suit = el.dataset.suit || "heart";
+      if (urls[suit]) el.src = urls[suit];
+    });
+  };
+})();
+
+const bg=$("bgMusic"), mule=$("muleMusic"), confrontation=$("ConfrontationMusic"), pauseSnd=$("pauseSound"), winSnd=$("winMusic"), lostSnd=$("lostMusic");
+let currentGame=null, paused=false, musicStarted=false, currentTrack="rocket";
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(window._toast);window._toast=setTimeout(()=>e.classList.remove("show"),1800)}
 function setTheme(){
   const light=document.body.classList.toggle("light-theme");
   $("themeBtn").textContent=light?"☾ Tema scuro":"☀ Tema Wii";
   localStorage.setItem("p4rtyTheme",light?"light":"dark");
 }
-
-const savedTheme=localStorage.getItem("p4rtyTheme");
-if(savedTheme==="light"){
-  document.body.classList.add("light-theme");
-  $("themeBtn").textContent="☾ Tema scuro";
-}
+if(localStorage.getItem("p4rtyTheme")==="light"){document.body.classList.add("light-theme");$("themeBtn").textContent="☾ Tema scuro";}
 $("themeBtn").onclick=setTheme;
 
-  
 function startMusic(){
-let track;
-  
-if(currentTrack==="rocket"){
-      track=bg;
-      $("musicBtn").textContent="♫ musica attiva";
-      $("musicState").textContent="♫ Rocket Jump Waltz";
-     }else if(currentTrack==="mule"){
-     track=mule;
-     }else{
-     track=confrontation;
-  }
-
-bg.pause();
-mule.pause();
-confrontation.pause();
-  
-bg.volume=.28;
-mule.volume=.28;
-confrontation.volume=.28;
-  
-track.play().then(()=>{
+  const track = currentTrack==="rocket" ? bg : currentTrack==="mule" ? mule : confrontation;
+  [bg, mule, confrontation].forEach(a => { a.pause(); a.volume = .28; });
+  track.play().then(()=>{
     musicStarted=true;
-
-  if(currentTrack==="rocket"){
-      $("musicState").textContent="♫ Rocket Jump Waltz";
-    }else if(currentTrack==="mule"){
-      $("musicState").textContent="♫ M.U.L.E. (Bitblaster Mix)";
-    }else{
-      $("musicState").textContent="♫ Confrontation 2009";
-    }
-  }).catch(()=>{
-    toast("Premi ancora per avviare la musica");
-  });
-}     
-// Alternanza musica
-bg.addEventListener("ended",()=>{
-  if(paused)return;
-  currentTrack="mule";
-  mule.currentTime=0;
-  startMusic();
-});
-  
-mule.addEventListener("ended",()=>{
-  if(paused)return;
-  currentTrack="confrontation";
-  confrontation.currentTime=0;
-  startMusic();
-});
-
-confrontation.addEventListener("ended",()=>{
-  if(paused)return;
-  currentTrack="rocket";
-  bg.currentTime=0;
-  startMusic();
-});
+    $("musicBtn").textContent="♫ musica attiva";
+    $("musicState").textContent = currentTrack==="rocket" ? "♫ Rocket Jump Waltz" : currentTrack==="mule" ? "♫ M.U.L.E. (Bitblaster Mix)" : "♫ Confrontation 2009";
+  }).catch(()=>toast("Premi ancora per avviare la musica"));
+}
+bg.addEventListener("ended",()=>{if(!paused){currentTrack="mule";mule.currentTime=0;startMusic();}});
+mule.addEventListener("ended",()=>{if(!paused){currentTrack="confrontation";confrontation.currentTime=0;startMusic();}});
+confrontation.addEventListener("ended",()=>{if(!paused){currentTrack="rocket";bg.currentTime=0;startMusic();}});
 
 $("musicBtn").onclick=()=>{
   if(!bg.paused || !mule.paused || !confrontation.paused){
-    bg.pause();
-    mule.pause();
-    confrontation.pause();
+    [bg,mule,confrontation].forEach(a=>a.pause());
     $("musicBtn").textContent="Avvia musica";
     $("musicState").textContent="♪ musica ferma";
-  }else{
-    paused=false;
-    startMusic();
-  }
+  }else{paused=false;startMusic();}
 };
-      
 document.addEventListener("pointerdown",()=>{if(!musicStarted && bg.paused) startMusic()},{once:true});
 
 function togglePause(){
   paused=!paused;
   $("pauseOverlay").classList.toggle("hidden",!paused);
-  if(paused){bg.pause();mule.pause();confrontation.pause();pauseSnd.currentTime=0; pauseSnd.play().catch(()=>{}); $("pauseBtn").textContent="▶ Riprendi";}
-  else {startMusic(); $("pauseBtn").textContent="Ⅱ Pausa";}
+  if(paused){[bg,mule,confrontation].forEach(a=>a.pause());pauseSnd.currentTime=0;pauseSnd.play().catch(()=>{});$("pauseBtn").textContent="▶ Riprendi";}
+  else{startMusic();$("pauseBtn").textContent="Ⅱ Pausa";}
 }
 $("pauseBtn").onclick=togglePause;
 function scrollToGames(){$("games").scrollIntoView({behavior:"smooth"})}
+
 function openGame(g){
-  currentGame=g;$("gameArea").style.display="block";document.querySelectorAll("#gameArea>div:not(.game-screen)").forEach(()=>{});
+  currentGame=g;$("gameArea").style.display="block";
   ["unoGame","alienGame","trisGame","catGame","c4Game","snakeGame"].forEach(x=>$(x).classList.add("hidden"));
   $("unoGame").classList.remove("poker-bg");
-  $(g==="uno"?"unoGame":g==="alien"?"alienGame":g==="tris"?"trisGame":g==="cat"?"catGame":g==="c4"?"c4Game":"snakeGame").classList.remove("hidden");
+  const map={uno:"unoGame",alien:"alienGame",tris:"trisGame",cat:"catGame",c4:"c4Game",snake:"snakeGame"};
+  $(map[g]).classList.remove("hidden");
   if(g==="uno") $("unoGame").classList.add("poker-bg");
   $("gameTitle").textContent={uno:"UNO!",alien:"Alien Colors",tris:"Tris",cat:"Nomi Cose Città",c4:"Forza Quattro",snake:"Scale e Serpenti"}[g];
   $("gameStats").innerHTML="";
   $("gameArea").scrollIntoView({behavior:"smooth"});
-  if(g==="uno")startUno();if(g==="alien")startAlien();if(g==="tris")startTris();if(g==="cat")startCat();if(g==="c4")startC4();if(g==="snake")startSnake();
+  ({uno:startUno,alien:startAlien,tris:startTris,cat:startCat,c4:startC4,snake:startSnake})[g]();
 }
-function closeGame(){if(currentGame==="alien")clearAlien();currentGame=null;$("gameArea").style.display="none";$("unoGame").classList.remove("poker-bg");scrollToGames()}
+function closeGame(){if(currentGame==="alien")clearAlien();if(currentGame==="snake")snakeStop();currentGame=null;$("gameArea").style.display="none";$("unoGame").classList.remove("poker-bg");scrollToGames()}
 
-/* ===== CARTE / UNO ===== */
-let unoHand=[],unoBotHand=[],unoLast,unoScore=0,unoTurn=0,unoMustDraw=false,unoCurrentColor="",unoGameOver=false;
-const colors=["red","blue","green","yellow"];
-const colorNames={red:"rossa",blue:"blu",green:"verde",yellow:"gialla"};
-const symbols=["+2","reverse","skip","wild","wild4"];
+/* UNO */
+let unoHand=[],unoBotHand=[],unoLast,unoScore=0,unoMustDraw=false,unoCurrentColor="",unoGameOver=false;
+const colors=["red","blue","green","yellow"], colorNames={red:"rossa",blue:"blu",green:"verde",yellow:"gialla"};
 function makeCard(){
   const r=Math.random();
-  if(r<.14)return {color:colors[Math.floor(Math.random()*4)],type:"+2",n:null};
-  if(r<.23)return {color:colors[Math.floor(Math.random()*4)],type:"reverse",n:null};
-  if(r<.32)return {color:colors[Math.floor(Math.random()*4)],type:"skip",n:null};
-  if(r<.38)return {color:null,type:"wild",n:null};
-  if(r<.43)return {color:null,type:"wild4",n:null};
-  return {color:colors[Math.floor(Math.random()*4)],type:"number",n:Math.floor(Math.random()*10)};
+  if(r<.14)return{color:colors[Math.floor(Math.random()*4)],type:"+2",n:null};
+  if(r<.23)return{color:colors[Math.floor(Math.random()*4)],type:"reverse",n:null};
+  if(r<.32)return{color:colors[Math.floor(Math.random()*4)],type:"skip",n:null};
+  if(r<.38)return{color:null,type:"wild",n:null};
+  if(r<.43)return{color:null,type:"wild4",n:null};
+  return{color:colors[Math.floor(Math.random()*4)],type:"number",n:Math.floor(Math.random()*10)};
 }
-function cardLabel(c){
-  if(c.type==="number")return c.n;
-  if(c.type==="+2")return "+2";
-  if(c.type==="reverse")return "↔";
-  if(c.type==="skip")return "⊘";
-  if(c.type==="wild")return "JOLLY";
-  return "+4";
-}
+function cardLabel(c){return c.type==="number"?c.n:c.type==="+2"?"+2":c.type==="reverse"?"↔":c.type==="skip"?"⊘":c.type==="wild"?"JOLLY":"+4"}
 function cardHTML(c,cls=""){
   const colorClass=c.color||"wild";
-  if(c.type==="wild"){
-    return `<div class="card ${colorClass} ${cls}">
-      <small>JOLLY</small>
-      <img class="joker-img" src="joker.png" alt="Giullare">
-    </div>`;
-  }
+  if(c.type==="wild") return `<div class="card ${colorClass} ${cls}"><small>JOLLY</small><img class="joker-img" src="joker.png" alt="Giullare"></div>`;
   return `<div class="card ${colorClass} ${cls}"><small>${c.type==="number"?colorNames[c.color]:c.type}</small>${cardLabel(c)}</div>`;
 }
-function backCardHTML(){return `<div class="card back"></div>`}
 function isPlayable(c){
   if(c.type==="wild")return true;
   if(c.type==="wild4")return !unoHand.some(x=>x.color===unoCurrentColor);
@@ -882,9 +664,8 @@ function isPlayable(c){
   if(c.type==="number"&&unoLast.type==="number"&&c.n===unoLast.n)return true;
   return false;
 }
-function hasPlayable(){return unoHand.some(isPlayable)}
 function startUno(){
-  unoScore=0;unoTurn=0;unoHand=[];unoBotHand=[];unoGameOver=false;unoMustDraw=false;
+  unoScore=0;unoHand=[];unoBotHand=[];unoGameOver=false;unoMustDraw=false;
   for(let i=0;i<7;i++){unoHand.push(makeCard());unoBotHand.push(makeCard())}
   do{unoLast=makeCard()}while(unoLast.type==="wild4"||unoLast.type==="wild");
   unoCurrentColor=unoLast.color;renderUno();
@@ -892,492 +673,253 @@ function startUno(){
 function renderUno(){
   if(unoGameOver)return;
   $("unoLast").innerHTML=cardHTML(unoLast,"bot");
-  $("unoBotHand").innerHTML=unoBotHand.map(()=>backCardHTML()).join("");
+  $("unoBotHand").innerHTML=unoBotHand.map(()=>`<div class="card back"></div>`).join("");
   $("unoHand").innerHTML="";
   unoHand.forEach((c,i)=>{
-    const el=document.createElement("div");const playable=isPlayable(c);
-    el.innerHTML=cardHTML(c,playable?"playable":"");
+    const el=document.createElement("div");
+    el.innerHTML=cardHTML(c,isPlayable(c)?"playable":"");
     el.firstElementChild.onclick=()=>playUno(i);
     $("unoHand").appendChild(el);
   });
-  const drawBtn=document.querySelector('#unoGame .center .btn:not(.danger):not(#unoPass)');
-  const passBtn=$("unoPass");
-  const canPlay=hasPlayable();
-  drawBtn.disabled=canPlay||unoMustDraw;
-  passBtn.disabled=!unoMustDraw;
-  drawBtn.title=canPlay?"Hai già una carta giocabile":"Pesca una carta";
-  if(unoMustDraw)$('unoMessage').textContent="La carta pescata è giocabile: puoi giocarla oppure passare il turno.";
-  else if(!canPlay)$('unoMessage').textContent="Non hai carte valide: devi premere 'Pesca carta'.";
-  else $('unoMessage').textContent=`Punti ${unoScore} · Colore: ${colorNames[unoCurrentColor]}`;
+  const canPlay=unoHand.some(isPlayable);
+  document.querySelector('#unoGame .center .btn:not(.danger):not(#unoPass)').disabled=canPlay||unoMustDraw;
+  $("unoPass").disabled=!unoMustDraw;
+  $("unoMessage").textContent=unoMustDraw?"La carta pescata è giocabile: giocala o passa.":!canPlay?"Nessuna carta valida: pesca una carta.":`Punti ${unoScore} · Colore: ${colorNames[unoCurrentColor]}`;
   $("gameStats").innerHTML=`<span class="stat">Punti ${unoScore}</span><span class="stat">Tua mano ${unoHand.length}</span><span class="stat">Mano bot ${unoBotHand.length}</span>`;
 }
 function chooseWildColor(){
-  let x=prompt("Scegli il colore: rosso, blu, verde o giallo");
-  if(!x)return null;x=x.trim().toLowerCase();
-  const map={rosso:"red",rossa:"red",blu:"blue",blue:"blue",verde:"green",giallo:"yellow",gialla:"yellow"};
-  return map[x]||null;
-}
-function applyUnoEffect(c,player){
-  if(c.type==="wild"||c.type==="wild4"){
-    let col=player?chooseWildColor():colors[Math.floor(Math.random()*4)];
-    if(!col){toast("Colore non valido: carta non giocata.");return false}
-    unoCurrentColor=col;
-  }else unoCurrentColor=c.color;
-  return true;
+  const x=prompt("Scegli il colore: rosso, blu, verde o giallo");
+  if(!x)return null;
+  return {rosso:"red",rossa:"red",blu:"blue",blue:"blue",verde:"green",giallo:"yellow",gialla:"yellow"}[x.trim().toLowerCase()]||null;
 }
 function finishUno(who){
   unoGameOver=true;
-  if(who === "player"){
-    bg.pause();
-    mule.pause();
-    confrontation.pause();
-    winSnd.currentTime = 0;
-    winSnd.play().catch(()=>{});
-  }else{
-    bg.pause();
-    mule.pause();
-    confrontation.pause();
-    lostSnd.currentTime = 0;
-    lostSnd.play().catch(()=>{});
-  }
-  const overlay=document.createElement("div");
-  overlay.className="pause";
-  overlay.id="unoEndOverlay";
-  overlay.innerHTML=`<div class="pause-box">
-    <h2 style="color: ${who === 'player' ? '#36e58d' : '#f02e53'};">
-      ${who==="player"?"HAI VINTO!":"HAI PERSO!"}
-    </h2>
-    <p>${who==="player"?"Hai finito tutte le tue carte.":"Il bot ha finito tutte le sue carte."}</p>
-    <button class="btn primary" onclick="document.getElementById('unoEndOverlay').remove();winSnd.pause();winSnd.currentTime=0;let activeTrack;if(!paused && musicStarted){if(currentTrack==='rocket'){activeTrack=bg;}else if(currentTrack==='mule'){activeTrack=mule;}else{activeTrack=confrontation;}activeTrack.play();}startUno()">Nuova partita</button>
-  </div>`;
-  
-  document.body.appendChild(overlay);
+  [bg,mule,confrontation].forEach(a=>a.pause());
+  (who==="player"?winSnd:lostSnd).currentTime=0;
+  (who==="player"?winSnd:lostSnd).play().catch(()=>{});
+  toast(who==="player"?"Hai vinto!":"Ha vinto il bot.");
 }
 function playUno(i){
   if(unoGameOver)return;
   const c=unoHand[i];
-  if(!isPlayable(c)){toast("Questa carta non è giocabile.");return}
+  if(!isPlayable(c)){toast("Carta non giocabile.");return}
   if(c.type==="wild"||c.type==="wild4"){
     const col=chooseWildColor();if(!col)return;
-    if(c.type==="wild4"&&!unoHand.every((x,j)=>j===i||x.color!==unoCurrentColor)){toast("Il +4 può essere giocato solo se non hai carte del colore corrente.");return}
     unoCurrentColor=col;
   }else unoCurrentColor=c.color;
   unoHand.splice(i,1);unoLast=c;unoScore+=10;unoMustDraw=false;
   if(unoHand.length===0){finishUno("player");return}
-  if(c.type==="+2"){
-    unoBotHand.push(makeCard(),makeCard());renderUno();return;
-  }
-  if(c.type==="wild4"){
-    unoBotHand.push(makeCard(),makeCard(),makeCard(),makeCard());renderUno();return;
-  }
-  if(c.type==="skip"||c.type==="reverse"){
-    renderUno();return;
-  }
-  renderUno();setTimeout(botTurn,500);
+  if(c.type==="+2")unoBotHand.push(makeCard(),makeCard());
+  if(c.type==="wild4")unoBotHand.push(makeCard(),makeCard(),makeCard(),makeCard());
+  renderUno();
+  if(!["+2","skip","reverse","wild4"].includes(c.type))setTimeout(botTurn,500);
 }
-function unoPass(){
-  if(unoGameOver||!unoMustDraw)return;
-  unoMustDraw=false;renderUno();setTimeout(botTurn,400);
-}
+function unoPass(){unoMustDraw=false;renderUno();setTimeout(botTurn,400)}
 function botTurn(){
   if(unoGameOver||currentGame!=="uno")return;
-  let possible=unoBotHand.map((c,j)=>({c,j})).filter(x=>{
-    if(x.c.type==="wild4")return !unoBotHand.some(y=>y.color===unoCurrentColor);
-    return x.c.type==="wild"||x.c.color===unoCurrentColor||(x.c.type==="number"&&unoLast.type==="number"&&x.c.n===unoLast.n)||(x.c.type!=="number"&&x.c.type===unoLast.type);
-  });
+  const possible=unoBotHand.map((c,j)=>({c,j})).filter(x=>x.c.type==="wild"||x.c.color===unoCurrentColor||(x.c.type==="number"&&unoLast.type==="number"&&x.c.n===unoLast.n)||(x.c.type!=="number"&&x.c.type===unoLast.type));
   if(!possible.length){unoBotHand.push(makeCard());renderUno();setTimeout(botTurn,500);return}
-  const pick=possible[Math.floor(Math.random()*possible.length)].j;
-  const c=unoBotHand.splice(pick,1)[0];unoLast=c;applyUnoEffect(c,false);renderUno();
-  if(unoBotHand.length===0){finishUno("bot");return}
-  if(c.type==="+2")for(let i=0;i<2;i++)unoHand.push(makeCard());
-  else if(c.type==="wild4")for(let i=0;i<4;i++)unoHand.push(makeCard());
-  if(c.type==="+2"||c.type==="skip"||c.type==="reverse"||c.type==="wild4"){
-    unoMustDraw=false;renderUno();
-  }else renderUno();
+  const c=unoBotHand.splice(possible[Math.floor(Math.random()*possible.length)].j,1)[0];
+  unoLast=c;unoCurrentColor=c.color||colors[Math.floor(Math.random()*4)];
+  if(c.type==="+2")unoHand.push(makeCard(),makeCard());
+  if(c.type==="wild4")unoHand.push(makeCard(),makeCard(),makeCard(),makeCard());
+  renderUno();
+  if(unoBotHand.length===0)finishUno("bot");
 }
 function unoDraw(){
-  if(unoGameOver||unoMustDraw)return;
-  if(hasPlayable()){toast("Hai già una carta giocabile.");return}
-  const c=makeCard();unoHand.push(c);unoMustDraw=true;toast("Carta pescata.");renderUno();
-  if(isPlayable(c)){
-    $("unoMessage").textContent="La carta pescata è giocabile: puoi giocarla subito.";
-    const drawBtn=document.querySelector('#unoGame .center .btn:not(.danger)');drawBtn.disabled=true;
-  }else{
-    unoMustDraw=false;renderUno();setTimeout(botTurn,600);
-  }
+  if(unoGameOver||unoMustDraw||unoHand.some(isPlayable))return;
+  const c=makeCard();unoHand.push(c);unoMustDraw=true;renderUno();
+  if(!isPlayable(c)){unoMustDraw=false;renderUno();setTimeout(botTurn,500);}
 }
 
-/* ===== ALIEN ===== */
-let alienTimer=null,alienTimeout=null,alienCount=0,alienWave=1,aliensInWave=1,aliensDone=0,activeAlien=null,alienDuration=6500,alienDragging=false,alienX=0,alienY=0,alienOffsetX=0,alienOffsetY=0,alienLastTime=0;
-function clearAlien(){
-  clearTimeout(alienTimeout);
-  cancelAnimationFrame(alienTimer);
-  alienTimer=null;
-  alienDragging=false;
-}
+/* ALIEN */
+let alienTimer=null,alienCount=0,alienWave=1,aliensDone=0,activeAlien=null,alienDuration=6500,alienDragging=false,alienX=0,alienY=0,alienOffsetX=0,alienOffsetY=0,alienLastTime=0;
+function clearAlien(){cancelAnimationFrame(alienTimer);alienTimer=null;alienDragging=false}
 function startAlien(){
-  clearAlien();alienCount=0;alienWave=1;aliensInWave=1;aliensDone=0;alienDuration=6500;
-  $("alienSpawn").innerHTML="";$('alienMessage').textContent="Trascina gli alieni nelle navicelle giuste!";
-  updateAlienStats();setTimeout(spawnAlien,450);
+  clearAlien();alienCount=0;alienWave=1;aliensDone=0;alienDuration=6500;
+  $("alienSpawn").innerHTML="";$("alienMessage").textContent="Trascina gli alieni nelle navicelle giuste!";
+  updateAlienStats();setTimeout(spawnAlien,400);
 }
-function updateAlienStats(){
-  $("gameStats").innerHTML=`<span class="stat">Punti ${alienCount}</span><span class="stat">Wave ${alienWave}</span><span class="stat">Velocità ${Math.max(1,Math.round(6500/alienDuration))}×</span>`
-}
+function updateAlienStats(){$("gameStats").innerHTML=`<span class="stat">Punti ${alienCount}</span><span class="stat">Wave ${alienWave}</span>`}
 function spawnAlien(){
   if(currentGame!=="alien"||paused)return;
-  clearTimeout(alienTimeout);cancelAnimationFrame(alienTimer);
-  const old=$("alienSpawn").querySelector(".alien");if(old)old.remove();
+  $("alienSpawn").innerHTML="";
   activeAlien=Math.random()<.5?"green":"gray";
-  const a=document.createElement("div");a.className="alien "+activeAlien;a.dataset.color=activeAlien;
-  const img=document.createElement("img");img.src=activeAlien==="green"?"alien-green.svg":"alien-gray.svg";img.alt=activeAlien==="green"?"Alieno verde":"Alieno grigio";
+  const a=document.createElement("div");a.className="alien "+activeAlien;
+  const img=document.createElement("img");img.src=activeAlien==="green"?"alien-green.svg":"alien-gray.svg";img.alt=activeAlien;
   a.appendChild(img);$("alienSpawn").appendChild(a);
-  const field=$("alienField");const maxX=field.clientWidth-a.offsetWidth;
-  alienX=(field.clientWidth-a.offsetWidth)/2;alienY=8;alienDragging=false;alienLastTime=performance.now();
+  const field=$("alienField");
+  alienX=(field.clientWidth-82)/2;alienY=8;alienDragging=false;alienLastTime=performance.now();
   a.style.left=alienX+"px";a.style.top=alienY+"px";
-  a.onpointerdown=(e)=>startAlienDrag(e,a);
-  alienTimer=requestAnimationFrame((t)=>fallAlien(t,a));
+  a.onpointerdown=(e)=>{
+    alienDragging=true;a.setPointerCapture(e.pointerId);
+    const r=a.getBoundingClientRect();alienOffsetX=e.clientX-r.left;alienOffsetY=e.clientY-r.top;
+  };
+  a.onpointermove=(e)=>{
+    if(!alienDragging)return;
+    const f=$("alienField").getBoundingClientRect();
+    alienX=Math.max(0,Math.min(f.width-82,e.clientX-f.left-alienOffsetX));
+    alienY=Math.max(0,Math.min(f.height-92,e.clientY-f.top-alienOffsetY));
+    a.style.left=alienX+"px";a.style.top=alienY+"px";
+  };
+  const endDrag=()=>{
+    if(!alienDragging)return;alienDragging=false;
+    const ar=a.getBoundingClientRect();
+    const ship=[...document.querySelectorAll("#alienField .ship")].find(sh=>{
+      const r=sh.getBoundingClientRect();
+      return ar.right>r.left&&ar.left<r.right&&ar.bottom>r.top&&ar.top<r.bottom;
+    });
+    if(ship){
+      if(ship.dataset.color===activeAlien){
+        cancelAnimationFrame(alienTimer);a.remove();alienCount++;aliensDone++;
+        $("alienMessage").textContent="Perfetto! +1";
+        if(aliensDone%10===0){alienWave++;alienDuration=Math.max(1700,alienDuration*.78);}
+        updateAlienStats();setTimeout(spawnAlien,250);return;
+      }
+      alienCount=Math.max(0,alienCount-3);$("alienMessage").textContent="Navicella sbagliata! -3";updateAlienStats();
+    }
+    alienLastTime=performance.now();alienTimer=requestAnimationFrame(t=>fallAlien(t,a));
+  };
+  a.onpointerup=endDrag;a.onpointercancel=endDrag;
+  alienTimer=requestAnimationFrame(t=>fallAlien(t,a));
 }
 function fallAlien(now,a){
   if(!a.parentNode||currentGame!=="alien"||paused)return;
   const dt=Math.min(40,now-alienLastTime);alienLastTime=now;
   if(!alienDragging){
-    const field=$("alienField");
-    alienY+=dt*(field.clientHeight-130)/alienDuration;
-    a.style.top=alienY+"px";a.style.left=alienX+"px";
-    if(alienY+a.offsetHeight>=field.clientHeight-125){
-      a.remove();alienCount=Math.max(0,alienCount-5);$("alienMessage").textContent="È arrivato in fondo! -5";updateAlienStats();setTimeout(spawnAlien,350);return;
+    const f=$("alienField");
+    alienY+=dt*(f.clientHeight-130)/alienDuration;
+    a.style.top=alienY+"px";
+    if(alienY+92>=f.clientHeight-125){
+      a.remove();alienCount=Math.max(0,alienCount-5);$("alienMessage").textContent="Arrivato in fondo! -5";updateAlienStats();setTimeout(spawnAlien,350);return;
     }
   }
-  alienTimer=requestAnimationFrame((t)=>fallAlien(t,a));
-}
-function startAlienDrag(e,a){
-  if(!a.parentNode||paused)return;
-  alienDragging=true;a.classList.add("dragging");a.setPointerCapture(e.pointerId);
-  const r=a.getBoundingClientRect();alienOffsetX=e.clientX-r.left;alienOffsetY=e.clientY-r.top;
-  a.onpointermove=(ev)=>moveAlienDrag(ev,a);
-  a.onpointerup=(ev)=>finishAlienDrag(ev,a);
-  a.onpointercancel=(ev)=>finishAlienDrag(ev,a);
-}
-function moveAlienDrag(e,a){
-  if(!alienDragging)return;
-  const field=$("alienField").getBoundingClientRect();
-  alienX=Math.max(0,Math.min(field.width-a.offsetWidth,e.clientX-field.left-alienOffsetX));
-  alienY=Math.max(0,Math.min(field.height-a.offsetHeight,e.clientY-field.top-alienOffsetY));
-  a.style.left=alienX+"px";a.style.top=alienY+"px";
-}
-function finishAlienDrag(e,a){
-  if(!alienDragging||!a.parentNode)return;
-  alienDragging=false;a.classList.remove("dragging");
-  const ships=[...document.querySelectorAll("#alienField .ship")];
-  const alienRect=a.getBoundingClientRect();
-  const ship=ships.find(sh=>{
-    const r=sh.getBoundingClientRect();
-    return alienRect.right>r.left && alienRect.left<r.right && alienRect.bottom>r.top && alienRect.top<r.bottom;
-  });
-  if(ship){
-    const color=ship.dataset.color;
-    if(color===activeAlien){
-      clearTimeout(alienTimeout);cancelAnimationFrame(alienTimer);a.remove();alienCount++;aliensDone++;
-      $("alienMessage").textContent="Perfetto! +1";ship.classList.add("hit");setTimeout(()=>ship.classList.remove("hit"),350);
-      if(aliensDone%10===0){alienWave++;aliensInWave*=2;alienDuration=Math.max(1700,alienDuration*.78);toast(`Wave ${alienWave}: più alieni e più veloci!`)}
-      updateAlienStats();setTimeout(spawnAlien,250);return;
-    }
-    alienCount=Math.max(0,alienCount-3);$("alienMessage").textContent="Navicella sbagliata! -3";updateAlienStats();
-  }
-  // Se sbaglia, l'alieno continua a cadere dal punto in cui è stato lasciato.
-  alienLastTime=performance.now();alienTimer=requestAnimationFrame((t)=>fallAlien(t,a));
+  alienTimer=requestAnimationFrame(t=>fallAlien(t,a));
 }
 
-/* ===== TRIS ===== */
+/* TRIS */
 let tris=[],trisOver=false;
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function startTris(){tris=Array(9).fill("");trisOver=false;renderTris();$("trisMessage").textContent="Tocca una casella per giocare."}
-function renderTris(){const b=$("trisBoard");b.innerHTML="";tris.forEach((v,i)=>{const c=document.createElement("button");c.className="cell "+(v?v.toLowerCase():"");c.textContent=v;c.onclick=()=>trisMove(i);c.disabled=!!v||trisOver;b.appendChild(c)});$("gameStats").innerHTML=`<span class="stat">X = tu</span><span class="stat">O = bot</span>`}
-function winner(arr){for(const w of wins)if(arr[w[0]]&&arr[w[0]]===arr[w[1]]&&arr[w1=w[2]]===arr[w[0]])return arr[w[0]];if(arr.every(Boolean))return "draw";return ""}
+function renderTris(){
+  const b=$("trisBoard");b.innerHTML="";
+  tris.forEach((v,i)=>{const c=document.createElement("button");c.className="cell "+(v?v.toLowerCase():"");c.textContent=v;c.onclick=()=>trisMove(i);c.disabled=!!v||trisOver;b.appendChild(c)});
+  $("gameStats").innerHTML=`<span class="stat">X = tu</span><span class="stat">O = bot</span>`;
+}
+function winner(arr){for(const w of wins)if(arr[w[0]]&&arr[w[0]]===arr[w[1]]&&arr[w[2]]===arr[w[0]])return arr[w[0]];return arr.every(Boolean)?"draw":""}
 function trisMove(i){
   if(tris[i]||trisOver)return;tris[i]="X";renderTris();let w=winner(tris);if(w){endTris(w);return}
-  $("trisMessage").textContent="Il bot sta pensando...";setTimeout(()=>{if(trisOver)return;const m=bestBotMove();tris[m]="O";renderTris();w=winner(tris);if(w)endTris(w);else $("trisMessage").textContent="Tocca a te."},350)
+  setTimeout(()=>{
+    if(trisOver)return;
+    const empty=tris.map((v,idx)=>v?null:idx).filter(v=>v!==null);
+    tris[empty[Math.floor(Math.random()*empty.length)]]="O";
+    renderTris();w=winner(tris);if(w)endTris(w);
+  },300);
 }
-function bestBotMove(){
-  const empty=tris.map((v,i)=>v?null:i).filter(v=>v!==null);
-  for(const p of ["O","X"]){for(const i of empty){tris[i]=p;if(winner(tris)===p){tris[i]="";return i}tris[i]="";}}
-  if(empty.includes(4))return 4;
-  const corners=empty.filter(i=>[0,2,6,8].includes(i));if(corners.length)return corners[Math.floor(Math.random()*corners.length)];
-  return empty[Math.floor(Math.random()*empty.length)];
-}
-function endTris(w){trisOver=true;renderTris();if(w === "X"){
-    // Se vinci: stoppa la musica di sottofondo e fai partire quella di vittoria
-    bg.pause();
-    mule.pause();
-    confrontation.pause();
-    winSnd.currentTime = 0;
-    winSnd.play().catch(()=>{})};$("trisMessage").textContent=w==="X"?"Hai vinto!":w==="O"?"Ha vinto il bot.":"Pareggio."}
+function endTris(w){trisOver=true;renderTris();$("trisMessage").textContent=w==="X"?"Hai vinto!":w==="O"?"Ha vinto il bot.":"Pareggio."}
 
-  /* ===== FORZA QUATTRO ===== */
-let c4=[],c4Over=false,c4Turn="player",c4Winning=[];
-const c4Rows=6,c4Cols=7;
-function startC4(){
-  c4=Array(c4Rows).fill(null).map(()=>Array(c4Cols).fill(""));
-  c4Over=false;c4Turn="player";c4Winning=[];
-  $("c4Message").textContent="Tocca a te. Scegli una colonna.";
-  renderC4();
+/* NOMI COSE CITTA */
+let catLetter="",catScore=0;
+function startCat(){catLetter="";catScore=0;$("letterBox").textContent="?";$("catSubmit").disabled=true;$("catLog").innerHTML="";$("gameStats").innerHTML=`<span class="stat">Punti ${catScore}</span>`;}
+function drawLetter(){
+  const abc="ABCDEFGILMNOPRSTV";
+  catLetter=abc[Math.floor(Math.random()*abc.length)];
+  $("letterBox").textContent=catLetter;
+  ["catNome","catCosa","catCitta"].forEach(id=>$(id).value="");
+  $("catSubmit").disabled=false;$("catNome").focus();
 }
+function submitCat(){
+  if(!catLetter)return;
+  const vals=["catNome","catCosa","catCitta"].map(id=>$(id).value.trim());
+  let pts=0;vals.forEach(v=>{if(v&&v[0].toUpperCase()===catLetter)pts+=10});
+  catScore+=pts;
+  $("catLog").innerHTML=`<div class="round-row"><b>${catLetter}</b><span>${vals[0]||"-"}</span><span>${vals[1]||"-"}</span><span>${vals[2]||"-"}</span><b>+${pts}</b></div>`+$("catLog").innerHTML;
+  $("catSubmit").disabled=true;$("gameStats").innerHTML=`<span class="stat">Punti ${catScore}</span>`;
+}
+
+/* FORZA QUATTRO */
+let c4=[],c4Over=false,c4Turn="player";
+function startC4(){c4=Array(6).fill(null).map(()=>Array(7).fill(""));c4Over=false;c4Turn="player";renderC4();$("c4Message").textContent="Tocca una colonna.";}
 function renderC4(){
   const b=$("c4Board");b.innerHTML="";
-  for(let r=0;r<c4Rows;r++){
-    for(let col=0;col<c4Cols;col++){
-      const c=document.createElement("button");
-      c.className="c4-cell "+(c4[r][col]||"");
-      c.dataset.col=col;
-      c.onclick=()=>c4Move(col);
-      c.disabled=c4Over||c4Turn!=="player";
-      b.appendChild(c);
-    }
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++){
+    const btn=document.createElement("button");btn.className="c4-cell "+(c4[r][c]||"");
+    btn.onclick=()=>c4Move(c);btn.disabled=c4Over||c4Turn!=="player";b.appendChild(btn);
   }
-  $("gameStats").innerHTML=`<span class="stat">Rosso = tu</span><span class="stat">Giallo = bot</span>`;
 }
-function c4Drop(col,piece){
-  for(let r=c4Rows-1;r>=0;r--){
-    if(!c4[r][col]){c4[r][col]=piece;return r}
-  }
-  return -1;
-}
-function c4CheckWin(piece){
+function c4Check(p){
   const dirs=[[0,1],[1,0],[1,1],[1,-1]];
-  for(let r=0;r<c4Rows;r++)for(let col=0;col<c4Cols;col++){
-    if(c4[r][col]!==piece)continue;
-    for(const [dr,dc] of dirs){
-      const cells=[[r,col],[r+dr,col+dc],[r+dr*2,col+dc*2],[r+dr*3,col+dc*3]];
-      if(cells.every(([rr,cc])=>rr>=0&&rr<c4Rows&&cc>=0&&cc<c4Cols&&c4[rr][cc]===piece))return cells;
-    }
+  for(let r=0;r<6;r++)for(let c=0;c<7;c++)if(c4[r][c]===p)for(const[dr,dc]of dirs){
+    const line=[0,1,2,3].map(k=>[r+dr*k,c+dc*k]);
+    if(line.every(([rr,cc])=>rr>=0&&rr<6&&cc>=0&&cc<7&&c4[rr][cc]===p))return true;
   }
-  return null;
-}
-function c4LineFor(cells){
-  const board=$("c4Board");
-  const boardRect=board.getBoundingClientRect();
-  const first=board.children[cells[0][0]*c4Cols+cells[0][1]].getBoundingClientRect();
-  const last=board.children[cells[3][0]*c4Cols+cells[3][1]].getBoundingClientRect();
-  const x1=first.left+first.width/2-boardRect.left;
-  const y1=first.top+first.height/2-boardRect.top;
-  const x2=last.left+last.width/2-boardRect.left;
-  const y2=last.top+last.height/2-boardRect.top;
-  const dx=x2-x1,dy=y2-y1;
-  const len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
-  const line=document.createElement("div");
-  line.className="c4-line";
-  line.style.left=x1+"px";line.style.top=(y1-4)+"px";
-  line.style.width=len+"px";line.style.setProperty("--c4-angle",angle+"deg");
-  board.classList.add("win-board");board.appendChild(line);
-}
-function c4End(piece,cells){
-  c4Over=true;c4Winning=cells;
-  renderC4();
-  cells.forEach(([r,col])=>$("c4Board").children[r*c4Cols+col].classList.add("win"));
-  setTimeout(()=>{
-    c4LineFor(cells);
-    setTimeout(()=>showC4Victory(piece==="x"),800);
-  },180);
-}
-function showC4Victory(playerWon){
-  if(playerWon){
-    bg.pause();mule.pause();confrontation.pause();winSnd.currentTime=0;winSnd.play().catch(()=>{});
-  }else{
-  bg.pause();
-  mule.pause();
-  confrontation.pause();
-  lostSnd.currentTime=0;
-  lostSnd.play().catch(()=>{});
-}
-  const overlay=document.createElement("div");overlay.className="pause";overlay.id="c4EndOverlay";
-  overlay.innerHTML=`<div class="pause-box">
-  <h2 style="color: ${playerWon ? '#36e58d' : '#f02e53'};">
-    ${playerWon?"HAI VINTO!":"HAI PERSO!"}
-  </h2>
-  <p>${playerWon?"Hai impilato quattro gettoni in fila.":"Il bot ha impilato quattro gettoni in fila."}</p>
-  <button class="btn primary" onclick="document.getElementById('c4EndOverlay').remove();winSnd.pause();winSnd.currentTime=0;lostSnd.pause();lostSnd.currentTime=0;if(!paused&&musicStarted){let activeTrack;
-  if(currentTrack==='rocket'){activeTrack=bg;}else if(currentTrack==='mule'){activeTrack=mule;}else{activeTrack=confrontation;}activeTrack.play().catch(()=>{});}startC4()">Nuova partita</button>
-</div>`;
- document.body.appendChild(overlay);
+  return false;
 }
 function c4Move(col){
-  if(c4Over||c4Turn!=="player")return;
-  if(c4Drop(col,"x")<0){toast("Questa colonna è piena.");return}
-  let w=c4CheckWin("x");if(w){renderC4();c4End("x",w);return}
-  if(c4.flat().every(Boolean)){c4Over=true;$("c4Message").textContent="Pareggio.";renderC4();return}
-  c4Turn="bot";$("c4Message").textContent="Il bot sta pensando...";renderC4();
-  setTimeout(c4Bot,450);
-}
-function c4Bot(){
-  if(c4Over||currentGame!=="c4")return;
-  let possible=[];
-  for(let col=0;col<c4Cols;col++)if(c4[0][col]==="")possible.push(col);
-  // Prova a vincere.
-  for(const col of possible){
-    const r=c4Drop(col,"o");
-    if(c4CheckWin("o")){renderC4();c4Turn="bot";setTimeout(()=>c4End("o",c4CheckWin("o")),80);return}
-    c4[r][col]="";
+  for(let r=5;r>=0;r--)if(!c4[r][col]){
+    c4[r][col]="x";
+    if(c4Check("x")){c4Over=true;renderC4();$("c4Message").textContent="Hai vinto!";return}
+    c4Turn="bot";renderC4();
+    setTimeout(()=>{
+      const cols=[0,1,2,3,4,5,6].filter(x=>!c4[0][x]);
+      if(!cols.length){c4Over=true;$("c4Message").textContent="Pareggio.";return}
+      const bc=cols[Math.floor(Math.random()*cols.length)];
+      for(let br=5;br>=0;br--)if(!c4[br][bc]){c4[br][bc]="o";break}
+      if(c4Check("o")){c4Over=true;renderC4();$("c4Message").textContent="Ha vinto il bot.";return}
+      c4Turn="player";renderC4();$("c4Message").textContent="Tocca a te.";
+    },350);
+    return;
   }
-  // Blocca la vittoria del giocatore.
-  for(const col of possible){
-    const r=c4Drop(col,"x");
-    const win=c4CheckWin("x");
-    c4[r][col]="";
-    if(win){c4Drop(col,"o");finishC4BotMove();return}
-  }
-  // Preferisce il centro, poi una colonna casuale.
-  const order=[3,2,4,1,5,0,6].filter(x=>possible.includes(x));
-  const col=order.length?order[Math.floor(Math.random()*Math.min(3,order.length))]:possible[Math.floor(Math.random()*possible.length)];
-  c4Drop(col,"o");finishC4BotMove();
-}
-function finishC4BotMove(){
-  const w=c4CheckWin("o");renderC4();
-  if(w){c4End("o",w);return}
-  if(c4.flat().every(Boolean)){c4Over=true;$("c4Message").textContent="Pareggio.";renderC4();return}
-  c4Turn="player";$("c4Message").textContent="Tocca a te.";
-  renderC4();
+  toast("Colonna piena.");
 }
 
-/* ===== SCALE E SERPENTI ===== */
+/* SCALE E SERPENTI */
 let snakePos=[1,1,1,1],snakeTurn=0,snakeOver=false,snakeTimer=null;
 const snakeNames=["Tu","Bot 1","Bot 2","Bot 3"];
 const snakeLadders={4:14,9:31,20:38,28:84,40:59,51:67,63:81,71:91};
 const snakeSnakes={17:7,54:34,62:19,64:60,87:24,93:73,95:75,99:78};
-function startSnake(){
-  snakeStop();snakePos=[1,1,1,1];snakeTurn=0;snakeOver=false;
-  $("snakeMessage").textContent="Tocca a te. Tira il dado.";
-  $("snakeDice").textContent="🎲";$("snakeLog").innerHTML="";
-  $("snakeRoll").disabled=false;
-  renderSnake();
-}
-function animateSnakeDice(roll){
-  const die=$("snakeDice");
-  die.classList.remove("rolling");
-  void die.offsetWidth;
-  die.classList.add("rolling");
-  setTimeout(()=>{die.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][roll-1]},280);
-  setTimeout(()=>die.classList.remove("rolling"),720);
-}
-function snakeStop(){clearTimeout(snakeTimer);snakeTimer=null}
-function snakeCellNumber(index){
-  // 1 in basso a sinistra, 100 in alto a sinistra.
-  const row=Math.floor((index-1)/10),col=(index-1)%10;
-  return row%2===0 ? row*10+col+1 : row*10+(10-col);
-}
+function snakeStop(){clearTimeout(snakeTimer)}
+function startSnake(){snakeStop();snakePos=[1,1,1,1];snakeTurn=0;snakeOver=false;$("snakeRoll").disabled=false;$("snakeLog").innerHTML="";renderSnake();$("snakeMessage").textContent="Tocca a te. Tira il dado.";}
 function renderSnake(){
-  const board=$("snakeBoard");board.innerHTML="";
-  for(let visual=100;visual>=1;visual--){
-    const cell=document.createElement("div");cell.className="snake-cell";
-    const num=document.createElement("span");num.className="num";num.textContent=visual;cell.appendChild(num);
-    if(snakeLadders[visual]){
-      const mark=document.createElement("div");mark.className="snake-ladder";mark.textContent="🪜";mark.title=`Scala: ${visual} → ${snakeLadders[visual]}`;cell.appendChild(mark);
-    }
-    if(snakeSnakes[visual]){
-      const mark=document.createElement("div");mark.className="snake-snake";mark.textContent="🐍";mark.title=`Serpente: ${visual} → ${snakeSnakes[visual]}`;cell.appendChild(mark);
-    }
-    for(let p=0;p<4;p++)if(snakePos[p]===visual){
+  const b=$("snakeBoard");b.innerHTML="";
+  for(let v=100;v>=1;v--){
+    const cell=document.createElement("div");cell.className="snake-cell";cell.innerHTML=`<span class="num">${v}</span>`;
+    if(snakeLadders[v])cell.innerHTML+=`<div class="snake-ladder">🪜</div>`;
+    if(snakeSnakes[v])cell.innerHTML+=`<div class="snake-snake">🐍</div>`;
+    for(let p=0;p<4;p++)if(snakePos[p]===v){
       const piece=document.createElement("div");piece.className=`snake-piece p${p}`;piece.textContent=p+1;
-      const offsets=[[0,0],[25,0],[0,25],[25,25]][p];
-      piece.style.left=`${4+offsets[0]}px`;piece.style.bottom=`${4+offsets[1]}px`;cell.appendChild(piece);
+      piece.style.left=(4+(p%2)*24)+"px";piece.style.bottom=(4+Math.floor(p/2)*24)+"px";
+      cell.appendChild(piece);
     }
-    board.appendChild(cell);
+    b.appendChild(cell);
   }
-  $("snakePlayers").innerHTML=snakeNames.map((n,i)=>`<div class="snake-player ${i===snakeTurn&&!snakeOver?"active":""}"><span><b style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${["#ff3158","#36e58d","#1769ff","#ffd84d"][i]};margin-right:6px"></b>${n}</span><b>${snakePos[i]}</b></div>`).join("");
-  $("gameStats").innerHTML=`<span class="stat">Turno: ${snakeNames[snakeTurn]}</span><span class="stat">Tu: ${snakePos[0]}</span>`;
-}
-function snakeLog(text){
-  const log=$("snakeLog"),div=document.createElement("div");div.textContent=text;log.prepend(div);
-}
-function snakeMovePlayer(p,roll,done){
-  let target=Math.min(100,snakePos[p]+roll);
-  // Per arrivare esattamente al 100.
-  if(snakePos[p]+roll>100)target=snakePos[p];
-  snakePos[p]=target;renderSnake();
-  setTimeout(()=>{
-    if(snakePos[p]===100){snakeEnd(p);return}
-    if(snakeLadders[snakePos[p]]){
-      const from=snakePos[p];snakePos[p]=snakeLadders[from];snakeLog(`${snakeNames[p]} sale la scala: ${from} → ${snakePos[p]}`);renderSnake();
-    }else if(snakeSnakes[snakePos[p]]){
-      const from=snakePos[p];snakePos[p]=snakeSnakes[from];snakeLog(`${snakeNames[p]} scende col serpente: ${from} → ${snakePos[p]}`);renderSnake();
-    }
-    done();
-  },420);
-}
-function snakeNext(){
-  if(snakeOver)return;
-  snakeTurn=(snakeTurn+1)%4;renderSnake();
-  if(snakeTurn===0){$("snakeRoll").disabled=false;$("snakeMessage").textContent="Tocca a te. Tira il dado."}
-  else snakeTimer=setTimeout(snakeBotTurn,650);
+  $("snakePlayers").innerHTML=snakeNames.map((n,i)=>`<div class="snake-player ${i===snakeTurn&&!snakeOver?"active":""}"><span>${n}</span><b>${snakePos[i]}</b></div>`).join("");
 }
 function snakeRollDice(){
   if(snakeOver||snakeTurn!==0)return;
   $("snakeRoll").disabled=true;
-  const roll=1+Math.floor(Math.random()*6);animateSnakeDice(roll);
-  snakeLog(`Tu hai tirato ${roll}.`);
-  setTimeout(()=>{
-    snakeMovePlayer(0,roll,snakeNext);
-  },720);
+  const r=1+Math.floor(Math.random()*6);
+  $("snakeDice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][r-1];
+  $("snakeLog").innerHTML=`<div>Tu hai tirato ${r}.</div>`+$("snakeLog").innerHTML;
+  if(snakePos[0]+r<=100)snakePos[0]+=r;
+  if(snakeLadders[snakePos[0]])snakePos[0]=snakeLadders[snakePos[0]];
+  else if(snakeSnakes[snakePos[0]])snakePos[0]=snakeSnakes[snakePos[0]];
+  renderSnake();
+  if(snakePos[0]===100){snakeOver=true;$("snakeMessage").textContent="Hai vinto!";return}
+  snakeTurn=1;snakeTimer=setTimeout(snakeBot,550);
 }
-function snakeBotTurn(){
+function snakeBot(){
   if(snakeOver||currentGame!=="snake")return;
-  const roll=1+Math.floor(Math.random()*6);animateSnakeDice(roll);
-  snakeLog(`${snakeNames[snakeTurn]} ha tirato ${roll}.`);
-setTimeout(()=>{
-    snakeMovePlayer(snakeTurn,roll,snakeNext);
-  },720);}
-function snakeEnd(p){
-  snakeOver=true;snakeStop();$("snakeRoll").disabled=true;renderSnake();
-  const playerWon=p===0;
-  if(playerWon){
-  bg.pause();
-  mule.pause();
-  confrontation.pause();
-  winSnd.currentTime=0;
-  winSnd.play().catch(()=>{});
-}else{
-  bg.pause();
-  mule.pause();
-  confrontation.pause();
-  lostSnd.currentTime=0;
-  lostSnd.play().catch(()=>{});
-}
-  const overlay=document.createElement("div");
-overlay.className="pause";
-overlay.id="snakeEndOverlay";
-overlay.innerHTML=`<div class="pause-box">
-  <h2 style="color: ${playerWon ? '#36e58d' : '#f02e53'};">
-    ${playerWon?"HAI VINTO!":"HAI PERSO!"}
-  </h2>
-  <p>${playerWon?"Sei arrivato alla casella 100.":snakeNames[p]+" è arrivato alla casella 100 prima di te."}</p>
-  <button class="btn primary" onclick="document.getElementById('snakeEndOverlay').remove();winSnd.pause();winSnd.currentTime=0;lostSnd.pause();lostSnd.currentTime=0;if(!paused&&musicStarted){let activeTrack;
-  if(currentTrack==='rocket'){activeTrack=bg;}else if(currentTrack==='mule'){activeTrack=mule;}else{activeTrack=confrontation;}activeTrack.play().catch(()=>{});}startSnake()">Nuova partita</button>
-</div>`;
-
-  document.body.appendChild(overlay);
-}
-
-/* ===== NOMI COSE CITTÀ ===== */
-const words={
-nome:["alberto","anna","andrea","beatrice","carlo","davide","elena","fabio","gabriele","giulia","lorenzo","marco","matteo","nicola","paolo","riccardo","sara","simone","valerio","veronica"],
-cosa:["anello","armadio","astuccio","bicchiere","candela","cuscino","divano","elastico","forchetta","gomma","lampada","matita","orologio","penna","quaderno","sedia","tavolo","vaso","zaino"],
-citta:["ancona","arezzo","asti","bari","bergamo","bologna","brescia","cagliari","como","ferrara","firenze","genova","jesi","londra","mantova","milano","modena","napoli","padova","palermo","parigi","pisa","ravenna","reggio emilia","rimini","roma","rovigo","rovereto","siena","torino","trento","trieste","venezia","verona","vicenza"]
-};
-let catLetter="",catScore=0,catRound=0,catReady=false,catAnimating=false;
-function startCat(){catScore=0;catRound=0;catLetter="";catReady=false;$("letterBox").textContent="?";$("catMessage").textContent="Premi “Estrai lettera” per iniziare.";["catNome","catCosa","catCitta"].forEach(x=>$(x).value="");$("catSubmit").disabled=true;$("catLog").innerHTML="";updateCatStats()}
-function updateCatStats(){$("gameStats").innerHTML=`<span class="stat">Punti ${catScore}</span><span class="stat">Round ${catRound}</span>`}
-function drawLetter(){
-  if(catAnimating)return;catAnimating=true;catReady=false;$("catSubmit").disabled=true;
-  const letters="ABCDEFGHILMNOPQRSTUVZ";let n=0,steps=0;
-  const iv=setInterval(()=>{const l=letters[Math.floor(Math.random()*letters.length)];$("letterBox").textContent=l;steps++;if(steps>22){clearInterval(iv);catLetter=letters[Math.floor(Math.random()*letters.length)];$("letterBox").textContent=catLetter;catAnimating=false;catReady=true;$("catSubmit").disabled=false;$("catMessage").textContent=`Lettera: ${catLetter}. Hai una risposta per ogni categoria.`}},55)
-}
-function submitCat(){
-  if(!catReady)return;let vals=[$("catNome").value.trim().toLowerCase(),$("catCosa").value.trim().toLowerCase(),$("catCitta").value.trim().toLowerCase()];
-  let cats=["nome","cosa","citta"],points=0,row=[];
-  vals.forEach((v,i)=>{const ok=v && v[0].toUpperCase()===catLetter && words[cats[i]].includes(v);if(ok){points+=10;row.push(v+" +10")}else{points-=5;row.push((v||"—")+" -5")}});
-  catScore+=points;catRound++;catReady=false;$("catSubmit").disabled=true;
-  const div=document.createElement("div");div.className="round-row";div.innerHTML=`<b>${catLetter}</b>${row.map(x=>`<span>${x}</span>`).join("")}<b>${points>0?"+":""}${points}</b>`;$("catLog").prepend(div);
-  $("catMessage").textContent=points>=0?`Round concluso: ${points>=0?"+":""}${points} punti.`:"C'erano delle cavolate: -5 per risposta non valida.";
-  updateCatStats();setTimeout(drawLetter,600);["catNome","catCosa","catCitta"].forEach(x=>$(x).value="");
+  const r=1+Math.floor(Math.random()*6);
+  $("snakeDice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][r-1];
+  if(snakePos[snakeTurn]+r<=100)snakePos[snakeTurn]+=r;
+  if(snakeLadders[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeLadders[snakePos[snakeTurn]];
+  else if(snakeSnakes[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeSnakes[snakePos[snakeTurn]];
+  renderSnake();
+  if(snakePos[snakeTurn]===100){snakeOver=true;$("snakeMessage").textContent=`${snakeNames[snakeTurn]} ha vinto!`;return}
+  snakeTurn=(snakeTurn+1)%4;
+  if(snakeTurn===0)$("snakeRoll").disabled=false;
+  else snakeTimer=setTimeout(snakeBot,550);
 }
 </script>
 </body>
