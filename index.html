@@ -66,7 +66,7 @@ button{cursor:pointer}
 
 .topbar-gif{
   position:absolute;
-  left:62%;
+  left:50%;
   bottom:2px;
   transform:translateX(-50%);
   width:48px;
@@ -277,8 +277,9 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 .round-row{display:grid;grid-template-columns:60px 1fr 1fr 1fr 80px;gap:8px;padding:8px;border-bottom:1px solid rgba(245, 200, 76, 0.2);font-size:14px}
 
 .pause{position:fixed;inset:0;background:rgba(4, 10, 7, 0.88);backdrop-filter:blur(10px);z-index:100;display:flex;align-items:center;justify-content:center}
-.pause-box{background:linear-gradient(160deg, #1f1116, #091a12);border:2px solid var(--gold);border-radius:24px;padding:42px;text-align:center}
-.pause-box h2{font-family:'Cinzel', serif;font-size:44px;margin:0 0 10px;color:var(--gold-light)}
+.pause-box{background:linear-gradient(160deg, #1f1116, #091a12);border:2px solid var(--gold);border-radius:24px;padding:42px;text-align:center;max-width:440px;width:90%;box-shadow:0 0 45px rgba(245,200,76,0.25),0 25px 70px #000}
+.pause-box h2{font-family:'Cinzel', serif;font-size:40px;margin:0 0 12px;color:var(--gold-light)}
+.pause-box p{margin:0 0 22px;color:#e4ece6;font-size:16px;line-height:1.5}
 .toast{position:fixed;right:20px;bottom:20px;z-index:120;padding:12px 18px;border-radius:999px;background:#12291f;border:1.5px solid var(--gold);color:#fff8e7;opacity:0;transform:translateY(15px);transition:.25s}
 .toast.show{opacity:1;transform:none}
 
@@ -286,11 +287,6 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 .c4-board{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;background:linear-gradient(180deg, #1b4332 0%, #081c15 100%);border:4px solid var(--gold);border-radius:18px;padding:12px;max-width:620px;margin:22px auto}
 .c4-cell{aspect-ratio:1;border:0;border-radius:50%;background:#040d09;position:relative;padding:0;cursor:pointer}
 .c4-cell.x{background:var(--crimson)}.c4-cell.o{background:var(--gold)}
-.c4-cell.win{animation:c4Win .65s ease-in-out infinite alternate;z-index:2}
-@keyframes c4Win{from{transform:scale(1)}to{transform:scale(1.13);filter:brightness(1.35)}}
-.c4-board.win-board{position:relative}
-.c4-line{position:absolute;height:8px;background:#fff8e7;border-radius:8px;transform-origin:left center;z-index:5;pointer-events:none;animation:c4Line .75s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes c4Line{from{transform:rotate(var(--c4-angle)) scaleX(0)}to{transform:rotate(var(--c4-angle)) scaleX(1)}}
 
 .snake-wrap{max-width:900px;margin:auto}
 #snakeDice{display:inline-block}
@@ -301,7 +297,7 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 .snake-cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid rgba(245, 200, 76, 0.18);font-weight:900;font-size:12px;background:#0e2b1e}
 .snake-cell:nth-child(even){background:#1c1115}
 .snake-cell .num{position:absolute;top:3px;left:4px;color:var(--gold-light);font-size:10px}
-.snake-piece{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;border:2px solid #fff8e7;position:absolute;z-index:4}
+.snake-piece{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;border:2px solid #fff8e7;box-shadow:0 3px 8px #000;position:absolute;z-index:4}
 .snake-piece.p0{background:var(--crimson)}.snake-piece.p1{background:var(--green);color:#06120c}.snake-piece.p2{background:#38bdf8;color:#051017}.snake-piece.p3{background:var(--gold);color:#1c1202}
 .snake-side{background:#0b1f16;border:1px solid var(--gold2);border-radius:16px;padding:15px}
 .snake-players{display:grid;gap:8px;margin:12px 0}
@@ -593,8 +589,12 @@ function setTheme(){
 if(localStorage.getItem("p4rtyTheme")==="light"){document.body.classList.add("light-theme");$("themeBtn").textContent="☾ Tema scuro";}
 $("themeBtn").onclick=setTheme;
 
+function getActiveTrack(){
+  return currentTrack==="rocket" ? bg : currentTrack==="mule" ? mule : confrontation;
+}
+
 function startMusic(){
-  const track = currentTrack==="rocket" ? bg : currentTrack==="mule" ? mule : confrontation;
+  const track = getActiveTrack();
   [bg, mule, confrontation].forEach(a => { a.pause(); a.volume = .28; });
   track.play().then(()=>{
     musicStarted=true;
@@ -623,6 +623,49 @@ function togglePause(){
 }
 $("pauseBtn").onclick=togglePause;
 function scrollToGames(){$("games").scrollIntoView({behavior:"smooth"})}
+
+function openResultModal({ id, isWin, isDraw, titleWin, titleLose, titleDraw, msgWin, msgLose, msgDraw, onRestart }){
+  const existing = $(id);
+  if (existing) existing.remove();
+
+  [bg, mule, confrontation].forEach(a => a.pause());
+  winSnd.pause(); winSnd.currentTime = 0;
+  lostSnd.pause(); lostSnd.currentTime = 0;
+
+  let headingColor = isWin ? "#36e58d" : "#f02e53";
+  let headingText = isWin ? (titleWin || "HAI VINTO!") : (titleLose || "HAI PERSO!");
+  let msgText = isWin ? msgWin : msgLose;
+
+  if (isDraw) {
+    headingColor = "#f5c84c";
+    headingText = titleDraw || "PAREGGIO!";
+    msgText = msgDraw || "La partita si è chiusa in pareggio.";
+  } else if (isWin) {
+    winSnd.play().catch(()=>{});
+  } else {
+    lostSnd.play().catch(()=>{});
+  }
+
+  const overlay = document.createElement("div");
+  overlay.className = "pause";
+  overlay.id = id;
+  overlay.innerHTML = `<div class="pause-box">
+    <h2 style="color: ${headingColor};">${headingText}</h2>
+    <p>${msgText}</p>
+    <button class="btn primary" id="${id}Btn">Nuova partita</button>
+  </div>`;
+  document.body.appendChild(overlay);
+
+  $(`${id}Btn`).onclick = () => {
+    overlay.remove();
+    winSnd.pause(); winSnd.currentTime = 0;
+    lostSnd.pause(); lostSnd.currentTime = 0;
+    if (!paused && musicStarted) {
+      getActiveTrack().play().catch(()=>{});
+    }
+    onRestart();
+  };
+}
 
 function openGame(g){
   currentGame=g;$("gameArea").style.display="block";
@@ -694,10 +737,13 @@ function chooseWildColor(){
 }
 function finishUno(who){
   unoGameOver=true;
-  [bg,mule,confrontation].forEach(a=>a.pause());
-  (who==="player"?winSnd:lostSnd).currentTime=0;
-  (who==="player"?winSnd:lostSnd).play().catch(()=>{});
-  toast(who==="player"?"Hai vinto!":"Ha vinto il bot.");
+  openResultModal({
+    id: "unoEndOverlay",
+    isWin: who === "player",
+    msgWin: "Hai finito tutte le tue carte.",
+    msgLose: "Il bot ha finito tutte le sue carte.",
+    onRestart: startUno
+  });
 }
 function playUno(i){
   if(unoGameOver)return;
@@ -816,7 +862,19 @@ function trisMove(i){
     renderTris();w=winner(tris);if(w)endTris(w);
   },300);
 }
-function endTris(w){trisOver=true;renderTris();$("trisMessage").textContent=w==="X"?"Hai vinto!":w==="O"?"Ha vinto il bot.":"Pareggio."}
+function endTris(w){
+  trisOver=true;renderTris();
+  $("trisMessage").textContent=w==="X"?"Hai vinto!":w==="O"?"Ha vinto il bot.":"Pareggio.";
+  openResultModal({
+    id: "trisEndOverlay",
+    isWin: w === "X",
+    isDraw: w === "draw",
+    msgWin: "Hai allineato tre X.",
+    msgLose: "Il bot ha allineato tre O.",
+    msgDraw: "Tutte le caselle sono piene senza vincitori.",
+    onRestart: startTris
+  });
+}
 
 /* NOMI COSE CITTA */
 let catLetter="",catScore=0;
@@ -855,17 +913,32 @@ function c4Check(p){
   }
   return false;
 }
+function c4Finish(isWin, isDraw){
+  c4Over=true;renderC4();
+  $("c4Message").textContent=isDraw?"Pareggio.":isWin?"Hai vinto!":"Ha vinto il bot.";
+  openResultModal({
+    id: "c4EndOverlay",
+    isWin,
+    isDraw,
+    msgWin: "Hai impilato quattro gettoni in fila.",
+    msgLose: "Il bot ha impilato quattro gettoni in fila.",
+    msgDraw: "Griglia completa in parità.",
+    onRestart: startC4
+  });
+}
 function c4Move(col){
   for(let r=5;r>=0;r--)if(!c4[r][col]){
     c4[r][col]="x";
-    if(c4Check("x")){c4Over=true;renderC4();$("c4Message").textContent="Hai vinto!";return}
+    if(c4Check("x")){c4Finish(true,false);return}
+    if(c4.flat().every(Boolean)){c4Finish(false,true);return}
     c4Turn="bot";renderC4();
     setTimeout(()=>{
       const cols=[0,1,2,3,4,5,6].filter(x=>!c4[0][x]);
-      if(!cols.length){c4Over=true;$("c4Message").textContent="Pareggio.";return}
+      if(!cols.length){c4Finish(false,true);return}
       const bc=cols[Math.floor(Math.random()*cols.length)];
       for(let br=5;br>=0;br--)if(!c4[br][bc]){c4[br][bc]="o";break}
-      if(c4Check("o")){c4Over=true;renderC4();$("c4Message").textContent="Ha vinto il bot.";return}
+      if(c4Check("o")){c4Finish(false,false);return}
+      if(c4.flat().every(Boolean)){c4Finish(false,true);return}
       c4Turn="player";renderC4();$("c4Message").textContent="Tocca a te.";
     },350);
     return;
@@ -895,6 +968,18 @@ function renderSnake(){
   }
   $("snakePlayers").innerHTML=snakeNames.map((n,i)=>`<div class="snake-player ${i===snakeTurn&&!snakeOver?"active":""}"><span>${n}</span><b>${snakePos[i]}</b></div>`).join("");
 }
+function snakeFinish(winnerIdx){
+  snakeOver=true;snakeStop();$("snakeRoll").disabled=true;renderSnake();
+  const isWin = winnerIdx === 0;
+  $("snakeMessage").textContent = isWin ? "Hai vinto!" : `${snakeNames[winnerIdx]} ha vinto!`;
+  openResultModal({
+    id: "snakeEndOverlay",
+    isWin,
+    msgWin: "Sei arrivato alla casella 100.",
+    msgLose: `${snakeNames[winnerIdx]} è arrivato alla casella 100 prima di te.`,
+    onRestart: startSnake
+  });
+}
 function snakeRollDice(){
   if(snakeOver||snakeTurn!==0)return;
   $("snakeRoll").disabled=true;
@@ -905,7 +990,7 @@ function snakeRollDice(){
   if(snakeLadders[snakePos[0]])snakePos[0]=snakeLadders[snakePos[0]];
   else if(snakeSnakes[snakePos[0]])snakePos[0]=snakeSnakes[snakePos[0]];
   renderSnake();
-  if(snakePos[0]===100){snakeOver=true;$("snakeMessage").textContent="Hai vinto!";return}
+  if(snakePos[0]===100){snakeFinish(0);return}
   snakeTurn=1;snakeTimer=setTimeout(snakeBot,550);
 }
 function snakeBot(){
@@ -916,7 +1001,7 @@ function snakeBot(){
   if(snakeLadders[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeLadders[snakePos[snakeTurn]];
   else if(snakeSnakes[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeSnakes[snakePos[snakeTurn]];
   renderSnake();
-  if(snakePos[snakeTurn]===100){snakeOver=true;$("snakeMessage").textContent=`${snakeNames[snakeTurn]} ha vinto!`;return}
+  if(snakePos[snakeTurn]===100){snakeFinish(snakeTurn);return}
   snakeTurn=(snakeTurn+1)%4;
   if(snakeTurn===0)$("snakeRoll").disabled=false;
   else snakeTimer=setTimeout(snakeBot,550);
