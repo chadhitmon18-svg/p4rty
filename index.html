@@ -368,6 +368,94 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
   to   { transform: scale(1.08); }
 }
   
+.uno-bot-picker{
+  text-align:center;
+  padding:28px 16px;
+  min-height:420px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.uno-bot-picker h3{
+  font-family:'Cinzel', serif;
+  font-size:26px;
+  color:var(--gold-light);
+  margin:0 0 24px;
+  text-shadow:0 2px 10px rgba(0,0,0,0.75);
+}
+.uno-bot-options{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(150px, 210px));
+  gap:18px;
+  justify-content:center;
+  width:100%;
+}
+.uno-bot-card{
+  background:linear-gradient(165deg, rgba(16, 42, 30, 0.96), rgba(6, 20, 14, 0.98));
+  border:2px solid var(--gold2);
+  border-radius:18px;
+  padding:20px 14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  color:#fff8e7;
+  box-shadow:0 12px 24px rgba(0,0,0,0.65);
+  transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.uno-bot-card:hover{
+  transform:translateY(-4px);
+  border-color:var(--gold);
+  box-shadow:0 16px 28px rgba(0,0,0,0.8), 0 0 20px rgba(245, 200, 76, 0.35);
+}
+.uno-bot-card img{
+  width:76px;
+  height:76px;
+  object-fit:contain;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,0.75));
+}
+.uno-bot-card span{
+  font-family:'Cinzel', serif;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:var(--gold-light);
+}
+.uno-bots-row{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:16px;
+  width:100%;
+}
+.uno-bot-slot{
+  background:rgba(6, 22, 15, 0.72);
+  border:1px solid rgba(245, 200, 76, 0.35);
+  border-radius:14px;
+  padding:10px 14px;
+  min-width:165px;
+}
+.uno-bot-slot-head{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-family:'Cinzel', serif;
+  font-size:12px;
+  font-weight:700;
+  color:var(--gold-light);
+  margin-bottom:6px;
+}
+.uno-bot-slot-head img{
+  width:26px;
+  height:26px;
+  object-fit:contain;
+}
+@media(max-width:600px){
+  .uno-bot-options{grid-template-columns:1fr;max-width:260px}
+}
+  
 .alien-field{height:500px;border-radius:18px;background:radial-gradient(circle at 50% 15%,#163b2b 0,transparent 45%),linear-gradient(180deg,#071911,#040f0a);border:2px solid var(--gold2);position:relative;overflow:hidden;padding:0;touch-action:none}
 .ship{position:absolute;bottom:18px;width:190px;height:118px;border-radius:50% 50% 28% 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:4px solid;transition:.15s;z-index:2}
 .ship.green{left:22px;background:#0a4d34;border-color:var(--green);color:var(--green)}
@@ -643,21 +731,41 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
       <div class="stats" id="gameStats"></div>
     </div>
 
-    <div id="unoGame" class="hidden">
-      <div class="notice center">Regola: una carta è giocabile se ha <b>lo stesso colore</b> o <b>lo stesso numero</b> della carta del bot.</div>
-      <div id="unoCenter">
-        <div style="color:var(--muted)">Carte del bot</div>
-        <div class="bot-hand" id="unoBotHand"></div>
-        <div style="color:var(--muted)">Carta giocata</div>
-        <div class="last-card" id="unoLast"></div>
-        <div id="unoMessage" class="message"></div>
+        <div id="unoGame" class="hidden">
+      <div id="unoBotPicker" class="uno-bot-picker">
+        <h3>Scegli contro quanti ospiti giocare</h3>
+        <div class="uno-bot-options">
+          <button type="button" class="uno-bot-card" onclick="selectUnoBots(1)">
+            <img src="Bot.png" alt="Un bot">
+            <span>Un bot</span>
+          </button>
+          <button type="button" class="uno-bot-card" onclick="selectUnoBots(2)">
+            <img src="Bot.png" alt="Due bot">
+            <span>Due bot</span>
+          </button>
+          <button type="button" class="uno-bot-card" onclick="selectUnoBots(3)">
+            <img src="Bot.png" alt="Tre bot">
+            <span>Tre bot</span>
+          </button>
+        </div>
       </div>
-      <div class="hand" id="unoHand"></div>
-      <div class="center">
-        <button class="btn" onclick="unoDraw()">Pesca carta</button>
-        <button class="btn" id="unoPass" onclick="unoPass()" disabled>Passa turno</button>
-        <button class="btn warning hidden" id="unoCallBtn" onclick="callUno()">UNO! (5s)</button>
-        <button class="btn danger" onclick="startUno()">Nuova partita</button>
+
+      <div id="unoTableContent" class="hidden">
+        <div class="notice center">Regola: una carta è giocabile se ha <b>lo stesso colore</b> o <b>lo stesso numero</b> della carta del bot.</div>
+        <div id="unoCenter">
+          <div style="color:var(--muted)">Carte dei bot</div>
+          <div class="bot-hand" id="unoBotHand"></div>
+          <div style="color:var(--muted)">Carta giocata</div>
+          <div class="last-card" id="unoLast"></div>
+          <div id="unoMessage" class="message"></div>
+        </div>
+        <div class="hand" id="unoHand"></div>
+        <div class="center">
+          <button class="btn" onclick="unoDraw()">Pesca carta</button>
+          <button class="btn" id="unoPass" onclick="unoPass()" disabled>Passa turno</button>
+          <button class="btn warning hidden" id="unoCallBtn" onclick="callUno()">UNO! (5s)</button>
+          <button class="btn danger" onclick="startUno()">Nuova partita</button>
+        </div>
       </div>
     </div>
 
@@ -883,7 +991,8 @@ function openGame(g){
 function closeGame(){if(currentGame==="alien")clearAlien();if(currentGame==="snake")snakeStop();currentGame=null;$("gameArea").style.display="none";$("unoGame").classList.remove("poker-bg");scrollToGames()}
 
 /* UNO */
-let unoHand=[],unoBotHand=[],unoLast,unoScore=0,unoMustDraw=false,unoCurrentColor="",unoGameOver=false;
+let unoHand=[],unoBots=[],unoBotCount=1,unoCurrentBotIdx=0,unoDirection=1;
+let unoLast,unoScore=0,unoMustDraw=false,unoCurrentColor="",unoGameOver=false;
 let unoLastPlayedBy="",unoLastIsFinal=false;
 let unoTimer=null,unoCountdownInterval=null,unoTarget=null,unoTimeLeft=5;
 
@@ -916,6 +1025,14 @@ function isPlayable(c){
   return false;
 }
 
+function isCardPlayableOnTable(c){
+  if(c.type==="wild"||c.type==="wild4")return true;
+  if(c.color===unoCurrentColor)return true;
+  if(c.type!=="number"&&c.type===unoLast.type)return true;
+  if(c.type==="number"&&unoLast.type==="number"&&c.n===unoLast.n)return true;
+  return false;
+}
+
 function clearUnoTimer(){
   if(unoTimer){clearTimeout(unoTimer);unoTimer=null;}
   if(unoCountdownInterval){clearInterval(unoCountdownInterval);unoCountdownInterval=null;}
@@ -924,35 +1041,36 @@ function clearUnoTimer(){
   if(btn)btn.classList.add("hidden");
 }
 
-function startUnoAlert(who){
+function startUnoAlert(who, botIndex=0){
   clearUnoTimer();
   if(unoGameOver)return;
-  unoTarget=who; // "player" = devi dichiarare UNO tu | "bot" = puoi beccare il bot
+  unoTarget=who==="player"?{type:"player"}:{type:"bot",botIndex};
   unoTimeLeft=5;
   const btn=$("unoCallBtn");
+  const botObj=unoBots[botIndex];
   if(btn){
-    btn.textContent=who==="player"?`UNO! (${unoTimeLeft}s)`:`BECCA IL BOT! (${unoTimeLeft}s)`;
+    btn.textContent=who==="player"?`UNO! (${unoTimeLeft}s)`:`BECCA ${botObj.name.toUpperCase()}! (${unoTimeLeft}s)`;
     btn.classList.remove("hidden");
   }
-  toast(who==="player"?"Hai 1 carta! Premi UNO! entro 5 secondi!":"Il bot ha 1 carta! Premi entro 5s per fargliene pescare 3!");
+  toast(who==="player"?"Hai 1 carta! Premi UNO! entro 5 secondi!":`${botObj.name} ha 1 carta! Premi entro 5s per fargliene pescare 3!`);
 
   unoCountdownInterval=setInterval(()=>{
     unoTimeLeft--;
     if(btn&&unoTimeLeft>0){
-      btn.textContent=who==="player"?`UNO! (${unoTimeLeft}s)`:`BECCA IL BOT! (${unoTimeLeft}s)`;
+      btn.textContent=who==="player"?`UNO! (${unoTimeLeft}s)`:`BECCA ${botObj.name.toUpperCase()}! (${unoTimeLeft}s)`;
     }
   },1000);
 
   unoTimer=setTimeout(()=>{
     const target=unoTarget;
     clearUnoTimer();
-    if(unoGameOver)return;
-    if(target==="player"&&unoHand.length===1){
+    if(unoGameOver||!target)return;
+    if(target.type==="player"&&unoHand.length===1){
       unoHand.push(makeCard(),makeCard(),makeCard());
       toast("Tempo scaduto! Non hai premuto UNO: peschi 3 carte.");
       renderUno();
-    }else if(target==="bot"&&unoBotHand.length===1){
-      toast("Il bot ha gridato UNO in tempo!");
+    }else if(target.type==="bot"&&unoBots[target.botIndex]?.hand.length===1){
+      toast(`${unoBots[target.botIndex].name} ha gridato UNO in tempo!`);
     }
   },5000);
 }
@@ -961,44 +1079,85 @@ function callUno(){
   if(unoGameOver||!unoTarget)return;
   const target=unoTarget;
   clearUnoTimer();
-  if(target==="player"){
+  if(target.type==="player"){
     toast("UNO! Sei salvo!");
-  }else if(target==="bot"&&unoBotHand.length===1){
-    unoBotHand.push(makeCard(),makeCard(),makeCard());
-    toast("Preso! Il bot non aveva detto UNO e pesca 3 carte!");
-    renderUno();
+  }else if(target.type==="bot"){
+    const b=unoBots[target.botIndex];
+    if(b&&b.hand.length===1){
+      b.hand.push(makeCard(),makeCard(),makeCard());
+      toast(`Preso! ${b.name} non aveva detto UNO e pesca 3 carte!`);
+      renderUno();
+    }
   }
+}
+
+function showUnoBotPicker(){
+  clearUnoTimer();
+  unoGameOver=true;
+  $("unoBotPicker").classList.remove("hidden");
+  $("unoTableContent").classList.add("hidden");
+  $("gameStats").innerHTML=`<span class="stat">Scegli bot</span>`;
+}
+
+function selectUnoBots(count){
+  unoBotCount=count;
+  $("unoBotPicker").classList.add("hidden");
+  $("unoTableContent").classList.remove("hidden");
+  startUno();
 }
 
 function startUno(){
   clearUnoTimer();
-  unoScore=0;unoHand=[];unoBotHand=[];unoGameOver=false;unoMustDraw=false;
-  unoLastPlayedBy="";unoLastIsFinal=false;
-  for(let i=0;i<7;i++){unoHand.push(makeCard());unoBotHand.push(makeCard())}
+  if($("unoTableContent").classList.contains("hidden")){
+    showUnoBotPicker();
+    return;
+  }
+  unoScore=0;
+  unoHand=[];
+  unoBots=Array.from({length:unoBotCount},(_,idx)=>({
+    name:`Bot ${idx+1}`,
+    hand:Array.from({length:7},makeCard)
+  }));
+  unoCurrentBotIdx=0;
+  unoDirection=1;
+  unoGameOver=false;
+  unoMustDraw=false;
+  unoLastPlayedBy="";
+  unoLastIsFinal=false;
+  for(let i=0;i<7;i++)unoHand.push(makeCard());
   do{unoLast=makeCard()}while(unoLast.type==="wild4"||unoLast.type==="wild");
-  unoCurrentColor=unoLast.color;renderUno();
+  unoCurrentColor=unoLast.color;
+  renderUno();
 }
 
 function renderUno(){
-  if(!unoLast)
-  {
+  if($("unoTableContent").classList.contains("hidden"))return;
+  if(!unoLast){
     startUno();
     return;
   }
-  
+
   let lastCls="bot";
   if(unoLastPlayedBy==="player")lastCls+=" card-played-player";
   if(unoLastPlayedBy==="bot")lastCls+=" card-played-bot";
   if(unoLastIsFinal)lastCls+=" card-final";
 
   $("unoLast").innerHTML=cardHTML(unoLast,lastCls);
-  // Resetta il flag così l'animazione non riparte su semplici re-render
   unoLastPlayedBy="";
   unoLastIsFinal=false;
 
   if(unoGameOver)return;
 
-  $("unoBotHand").innerHTML=unoBotHand.map(()=>`<div class="card back"></div>`).join("");
+  $("unoBotHand").innerHTML=`<div class="uno-bots-row">`+unoBots.map(b=>`
+    <div class="uno-bot-slot">
+      <div class="uno-bot-slot-head">
+        <img src="bot.png" alt="${b.name}">
+        <span>${b.name} (${b.hand.length})</span>
+      </div>
+      <div class="bot-hand" style="margin:6px 0 0">${b.hand.map(()=>`<div class="card back"></div>`).join("")}</div>
+    </div>
+  `).join("")+`</div>`;
+
   $("unoHand").innerHTML="";
   unoHand.forEach((c,i)=>{
     const el=document.createElement("div");
@@ -1006,11 +1165,15 @@ function renderUno(){
     el.firstElementChild.onclick=()=>playUno(i);
     $("unoHand").appendChild(el);
   });
+
   const canPlay=unoHand.some(isPlayable);
-  document.querySelector('#unoGame .center .btn:not(.danger):not(#unoPass):not(#unoCallBtn)').disabled=canPlay||unoMustDraw;
+  const drawBtn=document.querySelector('#unoGame .center .btn:not(.danger):not(#unoPass):not(#unoCallBtn)');
+  if(drawBtn)drawBtn.disabled=canPlay||unoMustDraw;
   $("unoPass").disabled=!unoMustDraw;
   $("unoMessage").textContent=unoMustDraw?"La carta pescata è giocabile: giocala o passa.":!canPlay?"Nessuna carta valida: pesca una carta.":`Punti ${unoScore} · Colore: ${colorNames[unoCurrentColor]}`;
-  $("gameStats").innerHTML=`<span class="stat">Punti ${unoScore}</span><span class="stat">Tua mano ${unoHand.length}</span><span class="stat">Mano bot ${unoBotHand.length}</span>`;
+
+  const botStats=unoBots.map(b=>`<span class="stat">${b.name}: ${b.hand.length}</span>`).join("");
+  $("gameStats").innerHTML=`<span class="stat">Punti ${unoScore}</span><span class="stat">Tua mano ${unoHand.length}</span>${botStats}`;
 }
 
 function chooseWildColor(){
@@ -1019,16 +1182,118 @@ function chooseWildColor(){
   return {rosso:"red",rossa:"red",blu:"blue",blue:"blue",verde:"green",giallo:"yellow",gialla:"yellow"}[x.trim().toLowerCase()]||null;
 }
 
-function finishUno(who){
+function finishUno(who, winnerName=""){
   clearUnoTimer();
   unoGameOver=true;
   openResultModal({
     id: "unoEndOverlay",
     isWin: who === "player",
     msgWin: "Hai finito tutte le tue carte.",
-    msgLose: "Il bot ha finito tutte le sue carte.",
+    msgLose: `${winnerName || "Un bot"} ha finito tutte le sue carte.`,
     onRestart: startUno
   });
+}
+
+function getNextBotIndex(fromIdx, step=1){
+  const n=unoBots.length;
+  return ((fromIdx + unoDirection * step) % n + n) % n;
+}
+
+function giveCardsToNextBot(count, fromBotIdx=null){
+  const targetIdx = fromBotIdx===null
+    ? (unoDirection===1 ? 0 : unoBots.length-1)
+    : getNextBotIndex(fromBotIdx, 1);
+  for(let k=0;k<count;k++)unoBots[targetIdx].hand.push(makeCard());
+  return targetIdx;
+}
+
+function runBotSequence(startIdx){
+  if(unoGameOver||currentGame!=="uno")return;
+  let idx=startIdx;
+
+  function stepBot(){
+    if(unoGameOver||currentGame!=="uno")return;
+    const bot=unoBots[idx];
+    if(!bot){
+      renderUno();
+      return;
+    }
+
+    const possible=bot.hand.map((c,j)=>({c,j})).filter(x=>isCardPlayableOnTable(x.c));
+    if(!possible.length){
+      bot.hand.push(makeCard());
+      renderUno();
+      idx=getNextBotIndex(idx, 1);
+      if(idx===startIdx && unoBotCount===1){
+        setTimeout(renderUno, 450);
+        return;
+      }
+      if(idx===0 && unoDirection===1){
+        setTimeout(renderUno, 450);
+        return;
+      }
+      setTimeout(stepBot, 500);
+      return;
+    }
+
+    const chosen=possible[Math.floor(Math.random()*possible.length)].j;
+    const c=bot.hand.splice(chosen,1)[0];
+    unoLast=c;
+    unoCurrentColor=c.color||colors[Math.floor(Math.random()*4)];
+    unoLastPlayedBy="bot";
+
+    if(bot.hand.length===0){
+      clearUnoTimer();
+      unoLastIsFinal=true;
+      renderUno();
+      setTimeout(()=>finishUno("bot", bot.name), 700);
+      return;
+    }
+
+    if(c.type==="reverse" && unoBotCount>1){
+      unoDirection*=-1;
+    }
+
+    let skipNext=false;
+    if(c.type==="+2"){
+      const nextIdx=getNextBotIndex(idx, 1);
+      if(nextIdx===0 && unoDirection===1){
+        unoHand.push(makeCard(),makeCard());
+      }else{
+        unoBots[nextIdx].hand.push(makeCard(),makeCard());
+      }
+    }else if(c.type==="wild4"){
+      const nextIdx=getNextBotIndex(idx, 1);
+      if(nextIdx===0 && unoDirection===1){
+        unoHand.push(makeCard(),makeCard(),makeCard(),makeCard());
+      }else{
+        unoBots[nextIdx].hand.push(makeCard(),makeCard(),makeCard(),makeCard());
+      }
+    }else if(c.type==="skip"){
+      skipNext=true;
+    }
+
+    if(bot.hand.length===1){
+      startUnoAlert("bot", idx);
+    }else if(unoTarget?.type==="bot" && unoTarget.botIndex===idx){
+      clearUnoTimer();
+    }
+
+    renderUno();
+
+    const nextStep = skipNext ? 2 : 1;
+    const nextBot = getNextBotIndex(idx, nextStep);
+    const passesBackToPlayer = (unoDirection===1 && nextBot<=idx) || (unoDirection===-1 && nextBot>=idx);
+
+    if(passesBackToPlayer){
+      setTimeout(renderUno, 450);
+    }else{
+      idx=nextBot;
+      setTimeout(stepBot, 550);
+    }
+  }
+
+  stepBot();
 }
 
 function playUno(i){
@@ -1046,7 +1311,6 @@ function playUno(i){
   unoMustDraw=false;
   unoLastPlayedBy="player";
 
-  // Se hai giocato la tua ultima carta, mostra l'animazione prima della schermata finale
   if(unoHand.length===0){
     clearUnoTimer();
     unoLastIsFinal=true;
@@ -1056,63 +1320,68 @@ function playUno(i){
     return;
   }
 
-  if(c.type==="+2")unoBotHand.push(makeCard(),makeCard());
-  if(c.type==="wild4")unoBotHand.push(makeCard(),makeCard(),makeCard(),makeCard());
-
-  // Se sei rimasto con 1 sola carta, parte il timer UNO da 5 secondi
-  if(unoHand.length===1){
-    startUnoAlert("player");
-  }else if(unoTarget==="player"){
-    clearUnoTimer();
+  if(c.type==="reverse" && unoBotCount>1){
+    unoDirection*=-1;
   }
 
-  renderUno();
-  if(!["+2","skip","reverse","wild4"].includes(c.type))setTimeout(botTurn,500);
-}
-
-function unoPass(){unoMustDraw=false;renderUno();setTimeout(botTurn,400)}
-
-function botTurn(){
-  if(unoGameOver||currentGame!=="uno")return;
-  const possible=unoBotHand.map((c,j)=>({c,j})).filter(x=>x.c.type==="wild"||x.c.color===unoCurrentColor||(x.c.type==="number"&&unoLast.type==="number"&&x.c.n===unoLast.n)||(x.c.type!=="number"&&x.c.type===unoLast.type));
-  if(!possible.length){unoBotHand.push(makeCard());renderUno();setTimeout(botTurn,500);return}
-
-  const c=unoBotHand.splice(possible[Math.floor(Math.random()*possible.length)].j,1)[0];
-  unoLast=c;
-  unoCurrentColor=c.color||colors[Math.floor(Math.random()*4)];
-  unoLastPlayedBy="bot";
-
-  // Se il bot gioca la sua ultima carta, mostra l'animazione prima della schermata finale
-  if(unoBotHand.length===0){
-    clearUnoTimer();
-    unoLastIsFinal=true;
-    $("unoBotHand").innerHTML="";
+  if(c.type==="+2"){
+    const victimIdx=giveCardsToNextBot(2, unoDirection===1 ? -1 : unoBots.length);
+    if(unoHand.length===1)startUnoAlert("player");
     renderUno();
-    setTimeout(()=>finishUno("bot"),700);
+    const afterIdx=getNextBotIndex(victimIdx, 1);
+    setTimeout(()=>runBotSequence(afterIdx), 550);
     return;
   }
 
-  if(c.type==="+2")unoHand.push(makeCard(),makeCard());
-  if(c.type==="wild4")unoHand.push(makeCard(),makeCard(),makeCard(),makeCard());
+  if(c.type==="wild4"){
+    const victimIdx=giveCardsToNextBot(4, unoDirection===1 ? -1 : unoBots.length);
+    if(unoHand.length===1)startUnoAlert("player");
+    renderUno();
+    const afterIdx=getNextBotIndex(victimIdx, 1);
+    setTimeout(()=>runBotSequence(afterIdx), 550);
+    return;
+  }
 
-  // Se il bot rimane con 1 carta, hai 5 secondi per premere il bottone e fargliene pescare 3
-  if(unoBotHand.length===1){
-    startUnoAlert("bot");
-  }else if(unoTarget==="bot"){
+  if(c.type==="skip"){
+    const skippedIdx=unoDirection===1 ? 0 : unoBots.length-1;
+    const firstActiveBot=getNextBotIndex(skippedIdx, 1);
+    if(unoHand.length===1)startUnoAlert("player");
+    renderUno();
+    setTimeout(()=>runBotSequence(firstActiveBot), 550);
+    return;
+  }
+
+  if(unoHand.length===1){
+    startUnoAlert("player");
+  }else if(unoTarget?.type==="player"){
     clearUnoTimer();
   }
 
   renderUno();
+  const firstBot=unoDirection===1 ? 0 : unoBots.length-1;
+  setTimeout(()=>runBotSequence(firstBot), 500);
+}
+
+function unoPass(){
+  unoMustDraw=false;
+  renderUno();
+  const firstBot=unoDirection===1 ? 0 : unoBots.length-1;
+  setTimeout(()=>runBotSequence(firstBot), 400);
 }
 
 function unoDraw(){
   if(unoGameOver||unoMustDraw||unoHand.some(isPlayable))return;
   const c=makeCard();
   unoHand.push(c);
-  if(unoTarget==="player"&&unoHand.length>1)clearUnoTimer();
+  if(unoTarget?.type==="player"&&unoHand.length>1)clearUnoTimer();
   unoMustDraw=true;
   renderUno();
-  if(!isPlayable(c)){unoMustDraw=false;renderUno();setTimeout(botTurn,500);}
+  if(!isPlayable(c)){
+    unoMustDraw=false;
+    renderUno();
+    const firstBot=unoDirection===1 ? 0 : unoBots.length-1;
+    setTimeout(()=>runBotSequence(firstBot), 500);
+  }
 }
 
 /* ===== ALIEN ===== */
