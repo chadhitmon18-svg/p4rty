@@ -874,13 +874,18 @@ function openResultModal({ id, isWin, isDraw, titleWin, titleLose, titleDraw, ms
   </div>`;
   document.body.appendChild(overlay);
 
-  $(`${id}Btn`).onclick = () => {
+    $(`${id}Btn`).onclick = () => {
     overlay.remove();
-    if (winSnd) { winSnd.pause(); winSnd.currentTime = 0; }
-    if (lostSnd) { lostSnd.pause(); lostSnd.currentTime = 0; }
-    if (drawSnd) { drawSnd.pause(); drawSnd.currentTime = 0; }
+    [winSnd, lostSnd, drawSnd].forEach(a => {
+      if (a) {
+        a.pause();
+        a.currentTime = 0;
+      }
+    });
     if (!paused && musicStarted) {
-      getActiveTrack().play().catch(()=>{});
+      const track = getActiveTrack();
+      track.volume = .28;
+      track.play().catch(() => {});
     }
     onRestart();
   };
@@ -1307,9 +1312,17 @@ let c4 = [], c4Over = false, c4Turn = "player", c4Winning = [], c4Timers = [];
 const c4Rows = 6, c4Cols = 7;
 
 function playDrawSound() {
-  [bg, mule, confrontation, winSnd, lostSnd].forEach(a => {
-    if (a) { a.pause(); a.currentTime = 0; }
+  [bg, mule, confrontation].forEach(a => {
+    if (a) a.pause();
   });
+  
+  [winSnd, lostSnd].forEach(a => {
+    if (a) {
+      a.pause();
+      a.currentTime = 0;
+    }
+  });
+
   if (drawSnd) {
     drawSnd.currentTime = 0;
     drawSnd.play().catch(() => {});
