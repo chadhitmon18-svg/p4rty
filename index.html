@@ -1347,7 +1347,12 @@ function runBotSequence(startIdx){
     }
 
     unoActiveBotIdx=idx;
-    renderUno();
+    renderUno();  
+    setTimeout(()=>{
+      if(unoGameOver||currentGame!=="uno"){
+        unoActiveBotIdx=null;
+        return;
+      }
 
     const possible=bot.hand.map((c,j)=>({c,j})).filter(x=>isCardPlayableOnTable(x.c));
     if(!possible.length){
@@ -1358,11 +1363,11 @@ function runBotSequence(startIdx){
         setTimeout(()=>{
           unoActiveBotIdx=null;
           renderUno();
-        }, 450);
+        }, 700);
         return;
-      }
-      setTimeout(stepBot, 500);
-      return;
+      }   
+        setTimeout(stepBot, 900);
+        return;
     }
 
     const chosen=possible[Math.floor(Math.random()*possible.length)].j;
@@ -1376,7 +1381,7 @@ function runBotSequence(startIdx){
       unoLastIsFinal=true;
       unoActiveBotIdx=null;
       renderUno();
-      setTimeout(()=>finishUno("bot", bot.name), 700);
+      setTimeout(()=>finishUno("bot", bot.name), 850);
       return;
     }
 
@@ -1419,12 +1424,13 @@ function runBotSequence(startIdx){
       setTimeout(()=>{
         unoActiveBotIdx=null;
         renderUno();
-      }, 450);
+      }, 750);
     }else{
       idx=nextBot;
-      setTimeout(stepBot, 550);
+      setTimeout(stepBot, 950);
     }
-  }
+  }, 650);
+}
   
   stepBot();
 }
