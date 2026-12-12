@@ -750,6 +750,7 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 <audio id="pauseSound" src="pause.ogg" preload="auto"></audio>
 <audio id="winMusic" src="Your_team_won.wav" preload="auto"></audio>
 <audio id="lostMusic" src="Your_team_lost.wav" preload="auto"></audio>
+<audio id="drawMusic" src="Stalemate.mp3" preload="auto"></audio>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -786,7 +787,7 @@ const $ = (id) => document.getElementById(id);
   };
 })();
 
-const bg=$("bgMusic"), mule=$("muleMusic"), confrontation=$("ConfrontationMusic"), pauseSnd=$("pauseSound"), winSnd=$("winMusic"), lostSnd=$("lostMusic");
+const bg=$("bgMusic"), mule=$("muleMusic"), confrontation=$("ConfrontationMusic"), pauseSnd=$("pauseSound"), winSnd=$("winMusic"), lostSnd=$("lostMusic"), drawSnd=$("drawMusic");
 let currentGame=null, paused=false, musicStarted=false, currentTrack="rocket";
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(window._toast);window._toast=setTimeout(()=>e.classList.remove("show"),1800)}
@@ -1262,6 +1263,9 @@ function trisMove(i){
 function endTris(w){
   trisOver=true;renderTris();
   $("trisMessage").textContent=w==="X"?"Hai vinto!":w==="O"?"Ha vinto il bot.":"Pareggio.";
+  if (w === "draw") {
+    playDrawSound();
+  }
   openResultModal({
     id: "trisEndOverlay",
     isWin: w === "X",
@@ -1291,10 +1295,20 @@ function submitCat(){
   $("catLog").innerHTML=`<div class="round-row"><b>${catLetter}</b><span>${vals[0]||"-"}</span><span>${vals[1]||"-"}</span><span>${vals[2]||"-"}</span><b>+${pts}</b></div>`+$("catLog").innerHTML;
   $("catSubmit").disabled=true;$("gameStats").innerHTML=`<span class="stat">Punti ${catScore}</span>`;
 }
-
+  
 /* ===== FORZA QUATTRO ===== */
 let c4 = [], c4Over = false, c4Turn = "player", c4Winning = [], c4Timers = [];
 const c4Rows = 6, c4Cols = 7;
+
+function playDrawSound() {
+  [bg, mule, confrontation, winSnd, lostSnd].forEach(a => {
+    if (a) { a.pause(); a.currentTime = 0; }
+  });
+  if (drawSnd) {
+    drawSnd.currentTime = 0;
+    drawSnd.play().catch(() => {});
+  }
+}
 
 function c4ClearTimers() {
   c4Timers.forEach(t => clearTimeout(t));
@@ -1408,6 +1422,24 @@ function showC4Victory(playerWon) {
     if(currentTrack==='rocket'){activeTrack=bg;}else if(currentTrack==='mule'){activeTrack=mule;}else{activeTrack=confrontation;}activeTrack.play().catch(()=>{});}startC4()">Nuova partita</button>
   </div>`;
   document.body.appendChild(overlay);
+}
+
+function c4Draw() {
+  c4Over = true;
+  $("c4Message").textContent = "Pareggio al tavolo.";
+  renderC4();
+  playDrawSound();
+  openResultModal({
+    id: "c4EndOverlay",
+    isWin: false,
+    isDraw: true,
+    titleDraw: "PAREGGIO!",
+    msgDraw: "Tutte le caselle sono piene senza vincitori.",
+    onRestart: () => {
+      if (drawSnd) { drawSnd.pause(); drawSnd.currentTime = 0; }
+      startC4();
+    }
+  });
 }
 
 function c4Move(col) {
