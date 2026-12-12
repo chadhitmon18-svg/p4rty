@@ -349,9 +349,35 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 }
   
 .snake-wrap{max-width:900px;margin:auto}
-#snakeDice{display:inline-block}
-#snakeDice.rolling{animation:snakeDiceRoll .7s ease-in-out}
-@keyframes snakeDiceRoll{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+#snakeDice{
+  display:inline-block;
+  width:72px;
+  height:72px;
+  border-radius:14px;
+  background-image:url("Dice.png");
+  background-size:300% 200%;
+  background-repeat:no-repeat;
+  font-size:0;
+  line-height:0;
+  color:transparent;
+  box-shadow:0 6px 18px rgba(0,0,0,0.28);
+  transition:transform 0.12s ease;
+}
+#snakeDice.face-1{background-position:0% 0%}
+#snakeDice.face-2{background-position:50% 0%}
+#snakeDice.face-3{background-position:100% 0%}
+#snakeDice.face-4{background-position:0% 100%}
+#snakeDice.face-5{background-position:50% 100%}
+#snakeDice.face-6{background-position:100% 100%}
+#snakeDice.rolling{animation:snakeDiceRoll 0.45s cubic-bezier(0.22,1,0.36,1)}
+@keyframes snakeDiceRoll{
+  0%{transform:rotate(0deg) scale(1)}
+  25%{transform:rotate(105deg) scale(1.12)}
+  50%{transform:rotate(225deg) scale(1.06)}
+  75%{transform:rotate(315deg) scale(1.1)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+
 .snake-layout{display:grid;grid-template-columns:minmax(420px,620px) 1fr;gap:20px;align-items:start}
 .snake-board{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);width:620px;height:620px;max-width:100%;margin:auto;border:4px solid var(--gold);border-radius:16px;overflow:hidden;background:#06140e}
 .snake-cell{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid rgba(245, 200, 76, 0.18);font-weight:900;font-size:12px;background:#0e2b1e}
@@ -1133,12 +1159,59 @@ function finishC4BotMove() {
 }
 
 /* SCALE E SERPENTI */
-let snakePos=[1,1,1,1],snakeTurn=0,snakeOver=false,snakeTimer=null;
+let snakePos=[1,1,1,1],snakeTurn=0,snakeOver=false,snakeTimer=null,snakeDiceRolling=false;
 const snakeNames=["Tu","Bot 1","Bot 2","Bot 3"];
 const snakeLadders={4:14,9:31,20:38,28:84,40:59,51:67,63:81,71:91};
 const snakeSnakes={17:7,54:34,62:19,64:60,87:24,93:73,95:75,99:78};
+
 function snakeStop(){clearTimeout(snakeTimer)}
-function startSnake(){snakeStop();snakePos=[1,1,1,1];snakeTurn=0;snakeOver=false;$("snakeRoll").disabled=false;$("snakeLog").innerHTML="";renderSnake();$("snakeMessage").textContent="Tocca a te. Tira il dado.";}
+
+function setSnakeDiceFace(value){
+  const el=$("snakeDice");
+  if(!el)return;
+  el.classList.remove("face-1","face-2","face-3","face-4","face-5","face-6");
+  el.classList.add(`face-${value}`);
+  el.setAttribute("aria-label",`Dado: ${value}`);
+}
+
+function animateSnakeDice(finalValue,callback){
+  const el=$("snakeDice");
+  if(!el){if(typeof callback==="function")callback();return;}
+  snakeDiceRolling=true;
+  const duration=450;
+  const intervalMs=65;
+
+  el.classList.remove("rolling");
+  void el.offsetWidth;
+  el.classList.add("rolling");
+
+  const spinTimer=setInterval(()=>{
+    const tempFace=1+Math.floor(Math.random()*6);
+    setSnakeDiceFace(tempFace);
+  },intervalMs);
+
+  setTimeout(()=>{
+    clearInterval(spinTimer);
+    setSnakeDiceFace(finalValue);
+    el.classList.remove("rolling");
+    snakeDiceRolling=false;
+    if(typeof callback==="function")callback();
+  },duration);
+}
+
+function startSnake(){
+  snakeStop();
+  snakeDiceRolling=false;
+  snakePos=[1,1,1,1];
+  snakeTurn=0;
+  snakeOver=false;
+  $("snakeRoll").disabled=false;
+  $("snakeLog").innerHTML="";
+  setSnakeDiceFace(1);
+  renderSnake();
+  $("snakeMessage").textContent="Tocca a te. Tira il dado.";
+}
+
 function renderSnake(){
   const b=$("snakeBoard");b.innerHTML="";
   for(let v=100;v>=1;v--){
@@ -1154,6 +1227,7 @@ function renderSnake(){
   }
   $("snakePlayers").innerHTML=snakeNames.map((n,i)=>`<div class="snake-player ${i===snakeTurn&&!snakeOver?"active":""}"><span>${n}</span><b>${snakePos[i]}</b></div>`).join("");
 }
+
 function snakeFinish(winnerIdx){
   snakeOver=true;snakeStop();$("snakeRoll").disabled=true;renderSnake();
   const isWin = winnerIdx === 0;
@@ -1166,31 +1240,37 @@ function snakeFinish(winnerIdx){
     onRestart: startSnake
   });
 }
+
 function snakeRollDice(){
-  if(snakeOver||snakeTurn!==0)return;
+  if(snakeOver||snakeTurn!==0||snakeDiceRolling)return;
   $("snakeRoll").disabled=true;
   const r=1+Math.floor(Math.random()*6);
-  $("snakeDice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][r-1];
-  $("snakeLog").innerHTML=`<div>Tu hai tirato ${r}.</div>`+$("snakeLog").innerHTML;
-  if(snakePos[0]+r<=100)snakePos[0]+=r;
-  if(snakeLadders[snakePos[0]])snakePos[0]=snakeLadders[snakePos[0]];
-  else if(snakeSnakes[snakePos[0]])snakePos[0]=snakeSnakes[snakePos[0]];
-  renderSnake();
-  if(snakePos[0]===100){snakeFinish(0);return}
-  snakeTurn=1;snakeTimer=setTimeout(snakeBot,550);
+  animateSnakeDice(r,()=>{
+    if(snakeOver||currentGame!=="snake")return;
+    $("snakeLog").innerHTML=`<div>Tu hai tirato ${r}.</div>`+$("snakeLog").innerHTML;
+    if(snakePos[0]+r<=100)snakePos[0]+=r;
+    if(snakeLadders[snakePos[0]])snakePos[0]=snakeLadders[snakePos[0]];
+    else if(snakeSnakes[snakePos[0]])snakePos[0]=snakeSnakes[snakePos[0]];
+    renderSnake();
+    if(snakePos[0]===100){snakeFinish(0);return}
+    snakeTurn=1;snakeTimer=setTimeout(snakeBot,550);
+  });
 }
+
 function snakeBot(){
-  if(snakeOver||currentGame!=="snake")return;
+  if(snakeOver||currentGame!=="snake"||snakeDiceRolling)return;
   const r=1+Math.floor(Math.random()*6);
-  $("snakeDice").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][r-1];
-  if(snakePos[snakeTurn]+r<=100)snakePos[snakeTurn]+=r;
-  if(snakeLadders[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeLadders[snakePos[snakeTurn]];
-  else if(snakeSnakes[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeSnakes[snakePos[snakeTurn]];
-  renderSnake();
-  if(snakePos[snakeTurn]===100){snakeFinish(snakeTurn);return}
-  snakeTurn=(snakeTurn+1)%4;
-  if(snakeTurn===0)$("snakeRoll").disabled=false;
-  else snakeTimer=setTimeout(snakeBot,550);
+  animateSnakeDice(r,()=>{
+    if(snakeOver||currentGame!=="snake")return;
+    if(snakePos[snakeTurn]+r<=100)snakePos[snakeTurn]+=r;
+    if(snakeLadders[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeLadders[snakePos[snakeTurn]];
+    else if(snakeSnakes[snakePos[snakeTurn]])snakePos[snakeTurn]=snakeSnakes[snakePos[snakeTurn]];
+    renderSnake();
+    if(snakePos[snakeTurn]===100){snakeFinish(snakeTurn);return}
+    snakeTurn=(snakeTurn+1)%4;
+    if(snakeTurn===0)$("snakeRoll").disabled=false;
+    else snakeTimer=setTimeout(snakeBot,550);
+  });
 }
 </script>
 </body>
