@@ -751,7 +751,7 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 
   <div class="arcade-cabinet">
     <div class="arcade-marquee"><span class="tag">TAVOLO 05 · STRATEGIA</span><h3>Forza Quattro</h3></div>
-    <div class="arcade-screen"><p>Impila le tue fiches: quattro in fila per vincere il piatto.</p></div>
+    <div class="arcade-screen"><p>Impila i tuoi gettoni: quattro in fila per vincere il piatto.</p></div>
     <div class="arcade-controls">
       <img class="fiche-chip" data-suit="heart" alt="">
       <div class="coin-slot">MIN BET: FREE</div>
@@ -1773,7 +1773,7 @@ function showC4Victory(playerWon) {
     <h2 style="color: ${playerWon ? '#36e58d' : '#f02e53'};">
       ${playerWon ? "HAI VINTO!" : "HAI PERSO!"}
     </h2>
-    <p>${playerWon ? "Hai allineato quattro fiches sul panno verde." : "Il banco ha allineato quattro fiches sul panno verde."}</p>
+    <p>${playerWon ? "Hai allineato quattro gettoni sul panno verde." : "Il banco ha allineato quattro gettoni sul panno verde."}</p>
     <button class="btn primary" onclick="document.getElementById('c4EndOverlay').remove();winSnd.pause();winSnd.currentTime=0;lostSnd.pause();lostSnd.currentTime=0;if(!paused&&musicStarted){let activeTrack;
     if(currentTrack==='rocket'){activeTrack=bg;}else if(currentTrack==='mule'){activeTrack=mule;}else{activeTrack=confrontation;}activeTrack.play().catch(()=>{});}startC4()">Nuova partita</button>
   </div>`;
