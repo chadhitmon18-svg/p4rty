@@ -422,35 +422,89 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
   letter-spacing:1px;
   color:var(--gold-light);
 }
-.uno-bots-row{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:16px;
+
+  .uno-table-stage{
+  display:grid;
+  grid-template-columns:minmax(150px, 1fr) auto minmax(150px, 1fr);
+  align-items:center;
+  justify-items:center;
+  gap:14px;
   width:100%;
+  margin:8px 0 4px;
 }
+
+.uno-top-slot{
+  display:flex;
+  justify-content:center;
+  margin-bottom:4px;
+}
+
+.uno-side-slot{
+  width:100%;
+  display:flex;
+  justify-content:center;
+}
+
 .uno-bot-slot{
-  background:rgba(6, 22, 15, 0.72);
+  background:rgba(6, 22, 15, 0.76);
   border:1px solid rgba(245, 200, 76, 0.35);
   border-radius:14px;
-  padding:10px 14px;
-  min-width:165px;
+  padding:8px 10px;
+  width:100%;
+  max-width:230px;
 }
+
 .uno-bot-slot-head{
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:8px;
+  gap:7px;
   font-family:'Cinzel', serif;
   font-size:12px;
   font-weight:700;
   color:var(--gold-light);
-  margin-bottom:6px;
+  margin-bottom:4px;
 }
+
 .uno-bot-slot-head img{
-  width:26px;
-  height:26px;
+  width:24px;
+  height:24px;
   object-fit:contain;
+}
+
+/* Carte dei bot più compatte per non allargare o allungare troppo il tavolo */
+.uno-bot-slot .bot-hand{
+  margin:4px 0 0;
+  gap:4px;
+}
+
+.uno-bot-slot .card.back{
+  width:42px;
+  height:60px;
+  border-width:2px;
+  border-radius:8px;
+  font-size:10px;
+}
+
+.uno-bot-slot .card.back:before{
+  content:"UNO";
+  font-size:9px;
+  letter-spacing:0.5px;
+  padding:8px 3px;
+  border-width:1px;
+  border-radius:5px;
+  transform:none;
+}
+
+/* Su schermi stretti torna comodo e ordinato */
+@media(max-width:760px){
+  .uno-table-stage{
+    grid-template-columns:1fr 1fr;
+  }
+  #unoCenter{
+    grid-column:1 / -1;
+    order:-1;
+  }
 }
 @media(max-width:600px){
   .uno-bot-options{grid-template-columns:1fr;max-width:260px}
@@ -751,14 +805,22 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
       </div>
 
       <div id="unoTableContent" class="hidden">
-        <div class="notice center">Regola: una carta è giocabile se ha <b>lo stesso colore</b> o <b>lo stesso numero</b> della carta del bot.</div>
-        <div id="unoCenter">
-          <div style="color:var(--muted)">Carte dei bot</div>
-          <div class="bot-hand" id="unoBotHand"></div>
-          <div style="color:var(--muted)">Carta giocata</div>
-          <div class="last-card" id="unoLast"></div>
-          <div id="unoMessage" class="message"></div>
+        <div class="notice center">Regola: una carta è giocabile se ha <b>lo stesso colore</b> o <b>lo stesso numero</b> della carta sul tavolo.</div>
+
+        <div id="unoTopBotSlot" class="uno-top-slot hidden"></div>
+
+        <div class="uno-table-stage">
+          <div id="unoLeftBotSlot" class="uno-side-slot hidden"></div>
+
+          <div id="unoCenter">
+            <div style="color:var(--muted)">Carta giocata</div>
+            <div class="last-card" id="unoLast"></div>
+            <div id="unoMessage" class="message"></div>
+          </div>
+
+          <div id="unoRightBotSlot" class="uno-side-slot hidden"></div>
         </div>
+
         <div class="hand" id="unoHand"></div>
         <div class="center">
           <button class="btn" onclick="unoDraw()">Pesca carta</button>
@@ -767,7 +829,6 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
           <button class="btn danger" onclick="startUno()">Nuova partita</button>
         </div>
       </div>
-    </div>
 
     <div id="alienGame" class="hidden">
       <div class="notice center">Trascina ogni alieno che arriva <b>dall'alto</b> nella navicella del suo colore.</div>
@@ -1130,6 +1191,18 @@ function startUno(){
   renderUno();
 }
 
+function botSlotHTML(b){
+  return `
+    <div class="uno-bot-slot">
+      <div class="uno-bot-slot-head">
+        <img src="Bot.png" alt="${b.name}">
+        <span>${b.name} (${b.hand.length})</span>
+      </div>
+      <div class="bot-hand">${b.hand.map(()=>`<div class="card back"></div>`).join("")}</div>
+    </div>
+  `;
+}  
+
 function renderUno(){
   if($("unoTableContent").classList.contains("hidden"))return;
   if(!unoLast){
@@ -1148,15 +1221,33 @@ function renderUno(){
 
   if(unoGameOver)return;
 
-  $("unoBotHand").innerHTML=`<div class="uno-bots-row">`+unoBots.map(b=>`
-    <div class="uno-bot-slot">
-      <div class="uno-bot-slot-head">
-        <img src="Bot.png" alt="${b.name}">
-        <span>${b.name} (${b.hand.length})</span>
-      </div>
-      <div class="bot-hand" style="margin:6px 0 0">${b.hand.map(()=>`<div class="card back"></div>`).join("")}</div>
-    </div>
-  `).join("")+`</div>`;
+  const topSlot=$("unoTopBotSlot");
+  const leftSlot=$("unoLeftBotSlot");
+  const rightSlot=$("unoRightBotSlot");
+
+  topSlot.classList.add("hidden");
+  leftSlot.classList.add("hidden");
+  rightSlot.classList.add("hidden");
+  topSlot.innerHTML="";
+  leftSlot.innerHTML="";
+  rightSlot.innerHTML="";
+
+  if(unoBots.length===1){
+    topSlot.innerHTML=botSlotHTML(unoBots[0]);
+    topSlot.classList.remove("hidden");
+  }else if(unoBots.length===2){
+    leftSlot.innerHTML=botSlotHTML(unoBots[0]);
+    rightSlot.innerHTML=botSlotHTML(unoBots[1]);
+    leftSlot.classList.remove("hidden");
+    rightSlot.classList.remove("hidden");
+  }else if(unoBots.length>=3){
+    leftSlot.innerHTML=botSlotHTML(unoBots[0]);
+    topSlot.innerHTML=botSlotHTML(unoBots[1]);
+    rightSlot.innerHTML=botSlotHTML(unoBots[2]);
+    leftSlot.classList.remove("hidden");
+    topSlot.classList.remove("hidden");
+    rightSlot.classList.remove("hidden");
+  }
 
   $("unoHand").innerHTML="";
   unoHand.forEach((c,i)=>{
