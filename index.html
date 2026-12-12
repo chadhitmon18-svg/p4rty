@@ -258,10 +258,6 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 .last-card{min-height:120px}
 #unoGame.poker-bg{background:radial-gradient(circle at center, #166941 0%, #08331e 100%);border:4px solid var(--gold2);border-radius:20px;padding:22px;box-shadow:inset 0 0 60px rgba(0,0,0,0.75)}
 /* Animazione carta giocata da te */
-.hidden {
-  display: none !important;
-}
-/* Animazione carta giocata da te */
 @keyframes unoCardDropPlayer {
   0%   { transform: translateY(36px) scale(0.75) rotate(-10deg); opacity: 0; }
   65%  { transform: translateY(-6px) scale(1.08) rotate(3deg); opacity: 1; }
@@ -1065,6 +1061,87 @@ function unoDraw(){
   unoMustDraw=true;
   renderUno();
   if(!isPlayable(c)){unoMustDraw=false;renderUno();setTimeout(botTurn,500);}
+}
+
+/* ===== ALIEN ===== */
+let alienTimer=null,alienTimeout=null,alienCount=0,alienWave=1,aliensInWave=1,aliensDone=0,activeAlien=null,alienDuration=6500,alienDragging=false,alienX=0,alienY=0,alienOffsetX=0,alienOffsetY=0,alienLastTime=0;
+function clearAlien(){
+  clearTimeout(alienTimeout);
+  cancelAnimationFrame(alienTimer);
+  alienTimer=null;
+  alienDragging=false;
+}
+function startAlien(){
+  clearAlien();alienCount=0;alienWave=1;aliensInWave=1;aliensDone=0;alienDuration=6500;
+  $("alienSpawn").innerHTML="";$('alienMessage').textContent="Trascina gli alieni nelle navicelle giuste!";
+  updateAlienStats();setTimeout(spawnAlien,450);
+}
+function updateAlienStats(){
+  $("gameStats").innerHTML=`<span class="stat">Punti ${alienCount}</span><span class="stat">Wave ${alienWave}</span><span class="stat">Velocità ${Math.max(1,Math.round(6500/alienDuration))}×</span>`
+}
+function spawnAlien(){
+  if(currentGame!=="alien"||paused)return;
+  clearTimeout(alienTimeout);cancelAnimationFrame(alienTimer);
+  const old=$("alienSpawn").querySelector(".alien");if(old)old.remove();
+  activeAlien=Math.random()<.5?"green":"gray";
+  const a=document.createElement("div");a.className="alien "+activeAlien;a.dataset.color=activeAlien;
+  const img=document.createElement("img");img.src=activeAlien==="green"?"alien-green.svg":"alien-gray.svg";img.alt=activeAlien==="green"?"Alieno verde":"Alieno grigio";
+  a.appendChild(img);$("alienSpawn").appendChild(a);
+  const field=$("alienField");const maxX=field.clientWidth-a.offsetWidth;
+  alienX=(field.clientWidth-a.offsetWidth)/2;alienY=8;alienDragging=false;alienLastTime=performance.now();
+  a.style.left=alienX+"px";a.style.top=alienY+"px";
+  a.onpointerdown=(e)=>startAlienDrag(e,a);
+  alienTimer=requestAnimationFrame((t)=>fallAlien(t,a));
+}
+function fallAlien(now,a){
+  if(!a.parentNode||currentGame!=="alien"||paused)return;
+  const dt=Math.min(40,now-alienLastTime);alienLastTime=now;
+  if(!alienDragging){
+    const field=$("alienField");
+    alienY+=dt*(field.clientHeight-130)/alienDuration;
+    a.style.top=alienY+"px";a.style.left=alienX+"px";
+    if(alienY+a.offsetHeight>=field.clientHeight-125){
+      a.remove();alienCount=Math.max(0,alienCount-5);$("alienMessage").textContent="È arrivato in fondo! -5";updateAlienStats();setTimeout(spawnAlien,350);return;
+    }
+  }
+  alienTimer=requestAnimationFrame((t)=>fallAlien(t,a));
+}
+function startAlienDrag(e,a){
+  if(!a.parentNode||paused)return;
+  alienDragging=true;a.classList.add("dragging");a.setPointerCapture(e.pointerId);
+  const r=a.getBoundingClientRect();alienOffsetX=e.clientX-r.left;alienOffsetY=e.clientY-r.top;
+  a.onpointermove=(ev)=>moveAlienDrag(ev,a);
+  a.onpointerup=(ev)=>finishAlienDrag(ev,a);
+  a.onpointercancel=(ev)=>finishAlienDrag(ev,a);
+}
+function moveAlienDrag(e,a){
+  if(!alienDragging)return;
+  const field=$("alienField").getBoundingClientRect();
+  alienX=Math.max(0,Math.min(field.width-a.offsetWidth,e.clientX-field.left-alienOffsetX));
+  alienY=Math.max(0,Math.min(field.height-a.offsetHeight,e.clientY-field.top-alienOffsetY));
+  a.style.left=alienX+"px";a.style.top=alienY+"px";
+}
+function finishAlienDrag(e,a){
+  if(!alienDragging||!a.parentNode)return;
+  alienDragging=false;a.classList.remove("dragging");
+  const ships=[...document.querySelectorAll("#alienField .ship")];
+  const alienRect=a.getBoundingClientRect();
+  const ship=ships.find(sh=>{
+    const r=sh.getBoundingClientRect();
+    return alienRect.right>r.left && alienRect.left<r.right && alienRect.bottom>r.top && alienRect.top<r.bottom;
+  });
+  if(ship){
+    const color=ship.dataset.color;
+    if(color===activeAlien){
+      clearTimeout(alienTimeout);cancelAnimationFrame(alienTimer);a.remove();alienCount++;aliensDone++;
+      $("alienMessage").textContent="Perfetto! +1";ship.classList.add("hit");setTimeout(()=>ship.classList.remove("hit"),350);
+      if(aliensDone%10===0){alienWave++;aliensInWave*=2;alienDuration=Math.max(1700,alienDuration*.78);toast(`Wave ${alienWave}: più alieni e più veloci!`)}
+      updateAlienStats();setTimeout(spawnAlien,250);return;
+    }
+    alienCount=Math.max(0,alienCount-3);$("alienMessage").textContent="Navicella sbagliata! -3";updateAlienStats();
+  }
+  // Se sbaglia, l'alieno continua a cadere dal punto in cui è stato lasciato.
+  alienLastTime=performance.now();alienTimer=requestAnimationFrame((t)=>fallAlien(t,a));
 }
 
 /* TRIS */
