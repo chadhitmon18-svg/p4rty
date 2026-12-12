@@ -1219,6 +1219,7 @@ function startUno(){
   for(let i=0;i<7;i++)unoHand.push(makeCard());
   do{unoLast=makeCard()}while(unoLast.type==="wild4"||unoLast.type==="wild");
   unoCurrentColor=unoLast.color;
+  $("unoLast").innerHTML = "";
   renderUno();
 }
 
@@ -1240,16 +1241,18 @@ function renderUno(){
     startUno();
     return;
   }
+  
+  if(unoLastPlayedBy || !$("unoLast").firstElementChild){
+    let lastCls="bot";
+    if(unoLastPlayedBy==="player")lastCls+=" card-played-player";
+    if(unoLastPlayedBy==="bot")lastCls+=" card-played-bot";
+    if(unoLastIsFinal)lastCls+=" card-final";
 
-  let lastCls="bot";
-  if(unoLastPlayedBy==="player")lastCls+=" card-played-player";
-  if(unoLastPlayedBy==="bot")lastCls+=" card-played-bot";
-  if(unoLastIsFinal)lastCls+=" card-final";
-
-  $("unoLast").innerHTML=cardHTML(unoLast,lastCls);
-  unoLastPlayedBy="";
-  unoLastIsFinal=false;
-
+    $("unoLast").innerHTML=cardHTML(unoLast,lastCls);
+    unoLastPlayedBy="";
+    unoLastIsFinal=false;
+  }
+  
   if(unoGameOver)return;
 
   const topSlot=$("unoTopBotSlot");
