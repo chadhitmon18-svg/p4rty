@@ -547,7 +547,7 @@ body.light-theme .neon-casino{background:#fff8e7;color:#8f1126;text-shadow:0 0 1
     <button class="btn small" id="themeBtn">☀ Tema Wii</button>
     <button class="btn small danger pause-icon-btn" id="pauseBtn" aria-label="Pausa">
   <img src="Pause.png" alt="Pausa" class="pause-img">
-  <span>Pausa</span>
+  <span id="pauseLabel">Pausa</span>
 </button>
 
   </div>
@@ -839,9 +839,19 @@ document.addEventListener("pointerdown",()=>{if(!musicStarted && bg.paused) star
 function togglePause(){
   paused=!paused;
   $("pauseOverlay").classList.toggle("hidden",!paused);
-  if(paused){[bg,mule,confrontation].forEach(a=>a.pause());pauseSnd.currentTime=0;pauseSnd.play().catch(()=>{});$("pauseBtn").textContent="▶ Riprendi";}
-  else{startMusic();$("pauseBtn").textContent="Ⅱ Pausa";}
+  const label=$("pauseLabel");
+  if(paused){
+    [bg,mule,confrontation].forEach(a=>a.pause());
+    pauseSnd.currentTime=0;pauseSnd.play().catch(()=>{});
+    if(label)label.textContent="Riprendi";
+    $("pauseBtn").setAttribute("aria-label","Riprendi");
+  }else{
+    startMusic();
+    if(label)label.textContent="Pausa";
+    $("pauseBtn").setAttribute("aria-label","Pausa");
+  }
 }
+
 $("pauseBtn").onclick=togglePause;
 function scrollToGames(){$("games").scrollIntoView({behavior:"smooth"})}
 
