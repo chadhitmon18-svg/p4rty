@@ -164,6 +164,58 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 }
 .hero-card{padding:32px}
 .hero-card .tag{font-family:'Cinzel', serif;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:2.5px;text-shadow:0 0 10px rgba(245, 200, 76, 0.4);margin-bottom:12px}
+.neon-casino{
+  display:inline-block;
+  font-family:'Cinzel', serif;
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:#fff4cc;
+  padding:5px 14px;
+  margin-bottom:10px;
+  border-radius:8px;
+  border:1.5px solid rgba(255, 214, 92, 0.85);
+  background:rgba(28, 10, 16, 0.72);
+  text-shadow:
+    0 0 6px #fff8e7,
+    0 0 14px var(--gold),
+    0 0 28px rgba(245, 200, 76, 0.9),
+    0 0 42px rgba(200, 29, 56, 0.75);
+  box-shadow:
+    0 0 14px rgba(245, 200, 76, 0.45),
+    inset 0 0 12px rgba(245, 200, 76, 0.25);
+  animation:casinoNeonBlink 3.2s infinite;
+}
+
+@keyframes casinoNeonBlink{
+  0%, 18%, 22%, 62%, 65%, 67%, 100%{
+    opacity:1;
+    color:#fff8e7;
+    border-color:rgba(255, 226, 133, 0.95);
+    text-shadow:
+      0 0 6px #fff8e7,
+      0 0 14px var(--gold),
+      0 0 28px rgba(245, 200, 76, 0.95),
+      0 0 44px rgba(200, 29, 56, 0.8);
+    box-shadow:
+      0 0 16px rgba(245, 200, 76, 0.5),
+      inset 0 0 12px rgba(245, 200, 76, 0.3);
+  }
+  20%, 63.5%{
+    opacity:0.42;
+    color:#b89b52;
+    border-color:rgba(184, 134, 11, 0.4);
+    text-shadow:0 0 4px rgba(245, 200, 76, 0.25);
+    box-shadow:0 0 4px rgba(245, 200, 76, 0.12), inset 0 0 4px rgba(0, 0, 0, 0.4);
+  }
+  66%{
+    opacity:0.78;
+    color:#ffe89e;
+    text-shadow:0 0 10px var(--gold), 0 0 20px rgba(245, 200, 76, 0.65);
+  }
+}
+  
 .hero h1{font-family:'Cinzel', serif;font-size:clamp(44px,6.5vw,76px);line-height:.92;margin:0 0 16px;letter-spacing:1px;color:#fff8e7;text-shadow:0 4px 20px rgba(0,0,0,0.7)}
 .hero h1 span{color:var(--gold);text-shadow:0 0 20px rgba(245,200,76,0.5)}
 .hero h1 em{font-style:normal;color:var(--crimson);text-shadow:0 0 18px rgba(200,29,56,0.6)}
@@ -467,6 +519,7 @@ body.light-theme .topbar,body.light-theme .hero-card,body.light-theme .game-scre
 body.light-theme .arcade-marquee,body.light-theme .arcade-controls{background:#faf6ee;color:#262118}
 body.light-theme .arcade-marquee h3,body.light-theme .hero h1{color:#262118;text-shadow:none}
 body.light-theme .hero p{color:#4f4739}
+body.light-theme .neon-casino{background:#fff8e7;color:#8f1126;text-shadow:0 0 10px rgba(212,175,55,0.45)}
 </style>
 </head>
 <body>
@@ -484,9 +537,9 @@ body.light-theme .hero p{color:#4f4739}
 <main>
 <section class="hero">
   <div class="hero-card">
-    <div class="tag">♦ GRAND CASINO · 6 TAVOLI VIP ♦</div>
+    <span class="neon-casino">CASINÒ</span>
     <h1>p<span>4</span>rty<em>.</em></h1>
-    <p>Benvenuto nel salone privato! Accomodati ai tavoli verdi per sfide di carte, strategia, riflessi e parole. Puntata minima: zero. Divertimento: illimitato.</p>
+    <p>Benvenuto nel salone privato di p4rty! Accomodati ai tavoli verdi per sfide di carte, strategia, riflessi e parole. Puntata minima: zero. Divertimento: illimitato.</p>
     <button class="btn primary" onclick="scrollToGames()">Scegli un tavolo ↓</button>
   </div>
   <div class="hero-card">
