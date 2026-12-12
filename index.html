@@ -1281,17 +1281,18 @@ function renderUno(){
   }
 
   $("unoHand").innerHTML="";
+  const isPlayerTurn = unoActiveBotIdx === null;
   unoHand.forEach((c,i)=>{
     const el=document.createElement("div");
-    el.innerHTML=cardHTML(c,isPlayable(c)?"playable":"");
+    el.innerHTML=cardHTML(c, (isPlayerTurn && isPlayable(c)) ? "playable" : "");
     el.firstElementChild.onclick=()=>playUno(i);
     $("unoHand").appendChild(el);
   });
 
   const canPlay=unoHand.some(isPlayable);
   const drawBtn=document.querySelector('#unoGame .center .btn:not(.danger):not(#unoPass):not(#unoCallBtn)');
-  if(drawBtn)drawBtn.disabled=canPlay||unoMustDraw;
-  $("unoPass").disabled=!unoMustDraw;
+  if(drawBtn)drawBtn.disabled=!isPlayerTurn || canPlay || unoMustDraw;
+  $("unoPass").disabled=!isPlayerTurn || !unoMustDraw;
   $("unoMessage").textContent=unoMustDraw?"La carta pescata è giocabile: giocala o passa.":!canPlay?"Nessuna carta valida: pesca una carta.":`Punti ${unoScore} · Colore: ${colorNames[unoCurrentColor]}`;
 
   const botStats=unoBots.map(b=>`<span class="stat">${b.name}: ${b.hand.length}</span>`).join("");
@@ -1436,7 +1437,7 @@ function runBotSequence(startIdx){
 }
 
 function playUno(i){
-  if(unoGameOver)return;
+  if(unoGameOver || unoActiveBotIdx !== null) return;
   const c=unoHand[i];
   if(!isPlayable(c)){toast("Carta non giocabile.");return}
   if(c.type==="wild"||c.type==="wild4"){
@@ -1502,6 +1503,7 @@ function playUno(i){
 }
 
 function unoPass(){
+  if(unoGameOver || unoActiveBotIdx !== null) return;
   unoMustDraw=false;
   renderUno();
   const firstBot=unoDirection===1 ? 0 : unoBots.length-1;
@@ -1509,7 +1511,7 @@ function unoPass(){
 }
 
 function unoDraw(){
-  if(unoGameOver||unoMustDraw||unoHand.some(isPlayable))return;
+  if(unoGameOver||unoActiveBotIdx !== null||unoMustDraw||unoHand.some(isPlayable))return;
   const c=makeCard();
   unoHand.push(c);
   if(unoTarget?.type==="player"&&unoHand.length>1)clearUnoTimer();
