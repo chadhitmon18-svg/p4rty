@@ -857,6 +857,7 @@ function openResultModal({ id, isWin, isDraw, titleWin, titleLose, titleDraw, ms
     if (drawSnd) {
       drawSnd.currentTime = 0;
       drawSnd.play().catch(() => {});
+    }
   } else if (isWin) {
     winSnd.play().catch(()=>{});
   } else {
