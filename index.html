@@ -352,13 +352,11 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 #snakeDice{
   display:inline-block;
   flex-shrink: 0;
-  width:68px !important;
-  height:68px !important;
-  aspect-ratio: 1 / 1;
-  padding: 0 !important;
+  width:68px;
+  height:68px;
   border-radius:14px;
   background-image:url("Dice.png");
-  background-size:300% 200%;
+  background-size:300% auto;
   background-repeat:no-repeat;
   font-size:0;
   line-height:0;
@@ -367,12 +365,12 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
   transition:transform 0.12s ease;
 }
   
-#snakeDice.face-1 { background-position: 0% 0%; }
-#snakeDice.face-2 { background-position: 50% 0%; }
-#snakeDice.face-3 { background-position: 100% 0%; }
-#snakeDice.face-4 { background-position: 0% 100%; }
-#snakeDice.face-5 { background-position: 50% 100%; }
-#snakeDice.face-6 { background-position: 100% 100%; }
+#snakeDice.face-1 { background-position: 0% 12%; }
+#snakeDice.face-2 { background-position: 50% 12%; }
+#snakeDice.face-3 { background-position: 100% 12%; }
+#snakeDice.face-4 { background-position: 0% 88%; }
+#snakeDice.face-5 { background-position: 50% 88%; }
+#snakeDice.face-6 { background-position: 100% 88%; }
 #snakeDice.rolling{animation:snakeDiceRoll 0.45s cubic-bezier(0.22,1,0.36,1)}
   
 @keyframes snakeDiceRoll{
