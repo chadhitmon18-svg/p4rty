@@ -346,6 +346,21 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
   100% { transform: scale(1.05) rotate(0deg); filter: brightness(1); box-shadow: 0 0 18px var(--gold); }
 }
 
+@keyframes unoBotTurnBlink {
+  0%, 100% {
+    border-color: rgba(245, 200, 76, 0.35);
+    box-shadow: 0 0 0 rgba(245, 200, 76, 0);
+  }
+  50% {
+    border-color: var(--gold-light, #ffe28a);
+    box-shadow: 0 0 16px rgba(245, 200, 76, 0.85), inset 0 0 8px rgba(245, 200, 76, 0.25);
+  }
+}
+
+.uno-bot-slot.is-turn {
+  animation: unoBotTurnBlink 0.9s ease-in-out infinite;
+}
+
 #unoLast .card.card-played-player { animation: unoCardDropPlayer 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
 #unoLast .card.card-played-bot {  animation: unoCardDropBot 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;}
 #unoLast .card.card-final { animation: unoFinalCard 0.65s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
@@ -1067,6 +1082,7 @@ function closeGame(){if(currentGame==="alien")clearAlien();if(currentGame==="sna
 
 /* UNO */
 let unoHand=[],unoBots=[],unoBotCount=1,unoCurrentBotIdx=0,unoDirection=1;
+let unoActiveBotIdx=null;
 let unoLast,unoScore=0,unoMustDraw=false,unoCurrentColor="",unoGameOver=false;
 let unoLastPlayedBy="",unoLastIsFinal=false;
 let unoTimer=null,unoCountdownInterval=null,unoTarget=null,unoTimeLeft=5;
@@ -1195,6 +1211,7 @@ function startUno(){
   }));
   unoCurrentBotIdx=0;
   unoDirection=1;
+  unoActiveBotIdx=null;
   unoGameOver=false;
   unoMustDraw=false;
   unoLastPlayedBy="";
@@ -1205,9 +1222,9 @@ function startUno(){
   renderUno();
 }
 
-function botSlotHTML(b){
+function botSlotHTML(b, isTurn=false){
   return `
-    <div class="uno-bot-slot">
+    <div class="uno-bot-slot ${isTurn ? "is-turn" : ""}">
       <div class="uno-bot-slot-head">
         <img src="Bot.png" alt="${b.name}">
         <span>${b.name} (${b.hand.length})</span>
@@ -1247,17 +1264,17 @@ function renderUno(){
   rightSlot.innerHTML="";
 
   if(unoBots.length===1){
-    topSlot.innerHTML=botSlotHTML(unoBots[0]);
+    topSlot.innerHTML=botSlotHTML(unoBots[0], unoActiveBotIdx===0);
     topSlot.classList.remove("hidden");
   }else if(unoBots.length===2){
-    leftSlot.innerHTML=botSlotHTML(unoBots[0]);
-    rightSlot.innerHTML=botSlotHTML(unoBots[1]);
+    leftSlot.innerHTML=botSlotHTML(unoBots[0], unoActiveBotIdx===0);
+    rightSlot.innerHTML=botSlotHTML(unoBots[1], unoActiveBotIdx===1);
     leftSlot.classList.remove("hidden");
     rightSlot.classList.remove("hidden");
   }else if(unoBots.length>=3){
-    leftSlot.innerHTML=botSlotHTML(unoBots[0]);
-    topSlot.innerHTML=botSlotHTML(unoBots[1]);
-    rightSlot.innerHTML=botSlotHTML(unoBots[2]);
+    leftSlot.innerHTML=botSlotHTML(unoBots[0], unoActiveBotIdx===0);
+    topSlot.innerHTML=botSlotHTML(unoBots[1], unoActiveBotIdx===1);
+    rightSlot.innerHTML=botSlotHTML(unoBots[2], unoActiveBotIdx===2);
     leftSlot.classList.remove("hidden");
     topSlot.classList.remove("hidden");
     rightSlot.classList.remove("hidden");
@@ -1289,6 +1306,7 @@ function chooseWildColor(){
 
 function finishUno(who, winnerName=""){
   clearUnoTimer();
+  unoActiveBotIdx=null;
   unoGameOver=true;
   openResultModal({
     id: "unoEndOverlay",
@@ -1317,24 +1335,30 @@ function runBotSequence(startIdx){
   let idx=startIdx;
 
   function stepBot(){
-    if(unoGameOver||currentGame!=="uno")return;
+    if(unoGameOver||currentGame!=="uno"){
+      unoActiveBotIdx=null;
+      return;
+    }
     const bot=unoBots[idx];
     if(!bot){
+      unoActiveBotIdx=null;
       renderUno();
       return;
     }
+
+    unoActiveBotIdx=idx;
+    renderUno();
 
     const possible=bot.hand.map((c,j)=>({c,j})).filter(x=>isCardPlayableOnTable(x.c));
     if(!possible.length){
       bot.hand.push(makeCard());
       renderUno();
       idx=getNextBotIndex(idx, 1);
-      if(idx===startIdx && unoBotCount===1){
-        setTimeout(renderUno, 450);
-        return;
-      }
-      if(idx===0 && unoDirection===1){
-        setTimeout(renderUno, 450);
+      if((idx===startIdx && unoBotCount===1) || (idx===0 && unoDirection===1)){
+        setTimeout(()=>{
+          unoActiveBotIdx=null;
+          renderUno();
+        }, 450);
         return;
       }
       setTimeout(stepBot, 500);
@@ -1350,6 +1374,7 @@ function runBotSequence(startIdx){
     if(bot.hand.length===0){
       clearUnoTimer();
       unoLastIsFinal=true;
+      unoActiveBotIdx=null;
       renderUno();
       setTimeout(()=>finishUno("bot", bot.name), 700);
       return;
@@ -1391,13 +1416,16 @@ function runBotSequence(startIdx){
     const passesBackToPlayer = (unoDirection===1 && nextBot<=idx) || (unoDirection===-1 && nextBot>=idx);
 
     if(passesBackToPlayer){
-      setTimeout(renderUno, 450);
+      setTimeout(()=>{
+        unoActiveBotIdx=null;
+        renderUno();
+      }, 450);
     }else{
       idx=nextBot;
       setTimeout(stepBot, 550);
     }
   }
-
+  
   stepBot();
 }
 
