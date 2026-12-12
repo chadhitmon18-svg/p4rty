@@ -319,7 +319,8 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 .card.bot{animation:deal .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes deal{0%{opacity:0;transform:translateY(-80px) rotate(-8deg) scale(.7)}100%{opacity:1;transform:none}}
 .hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:25px 0}
-.bot-hand{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 22px}
+.hand > div + div{margin-left:-28px;} /* regola qui: es. -18px poco sovrapposte, -36px più sovrapposte */
+.bot-hand{display:flex;justify-content:center;align-items:flex-end;flex-wrap:nowrap;margin:25px 0;}
 .card.back{background:linear-gradient(135deg,#5e0b1a,#2b050c);border-color:var(--gold);color:var(--gold-light);overflow:hidden}
 .card.back:before{content:"p4rty";font-size:13px;letter-spacing:1px;opacity:.95;border:1.5px solid var(--gold);padding:20px 6px;border-radius:8px;transform:rotate(-8deg)}
 #unoCenter{display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -438,7 +439,7 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
   color:var(--gold-light);
 }
 
-  .uno-table-stage{
+.uno-table-stage{
   display:flex;
   align-items:center;
   justify-content:center;
@@ -490,8 +491,8 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 /* Carte dei bot più compatte per non allargare o allungare troppo il tavolo */
 .uno-bot-slot .bot-hand{
   margin:4px 0 0;
-  gap:5px;
-  flex-wrap:wrap;
+  gap:0;
+  flex-wrap:nowrap;
   justify-content:center;
 }
 
@@ -501,6 +502,12 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
   border-width:2px;
   border-radius:8px;
   font-size:10px;
+  position:relative;
+  flex-shrink:0;
+}
+
+.uno-bot-slot .card.back + .card.back{
+  margin-left:-18px; /* prova tra -14px e -24px per regolare quanto si coprono */
 }
 
 .uno-bot-slot .card.back:before{
