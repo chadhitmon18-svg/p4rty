@@ -756,35 +756,19 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 const $ = (id) => document.getElementById(id);
 
 (function initSuitFiches(){
-  const img = new Image();
-  img.src = "Fiches.png";
-  img.onload = () => {
-    const w = img.naturalWidth, h = img.naturalHeight;
-    const suits = {
-      heart:   { cx: w * 0.130, cy: h * 0.500, r: h * 0.355 },
-      spade:   { cx: w * 0.376, cy: h * 0.500, r: h * 0.355 },
-      diamond: { cx: w * 0.623, cy: h * 0.500, r: h * 0.355 },
-      club:    { cx: w * 0.870, cy: h * 0.500, r: h * 0.355 }
-    };
-    const outSize = 64;
-    const urls = {};
-    for (const [key, s] of Object.entries(suits)) {
-      const canvas = document.createElement("canvas");
-      canvas.width = outSize;
-      canvas.height = outSize;
-      const ctx = canvas.getContext("2d");
-      ctx.beginPath();
-      ctx.arc(outSize / 2, outSize / 2, outSize / 2 - 1, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(img, s.cx - s.r, s.cy - s.r, s.r * 2, s.r * 2, 0, 0, outSize, outSize);
-      urls[key] = canvas.toDataURL("image/png");
-    }
-    document.querySelectorAll(".fiche-chip").forEach(el => {
-      const suit = el.dataset.suit || "heart";
-      if (urls[suit]) el.src = urls[suit];
-    });
+  const files = {
+    heart:   "Fiches2.png",
+    spade:   "Fiches1.png",
+    diamond: "Fiches4.png",
+    club:    "Fiches3.png"
   };
+
+  document.querySelectorAll(".fiche-chip").forEach(el => {
+    const suit = el.dataset.suit || "heart";
+    if (files[suit]) {
+      el.src = files[suit];
+    }
+  });
 })();
 
 const bg=$("bgMusic"), mule=$("muleMusic"), confrontation=$("ConfrontationMusic"), pauseSnd=$("pauseSound"), winSnd=$("winMusic"), lostSnd=$("lostMusic"), drawSnd=$("drawMusic");
