@@ -842,8 +842,9 @@ function openResultModal({ id, isWin, isDraw, titleWin, titleLose, titleDraw, ms
   if (existing) existing.remove();
 
   [bg, mule, confrontation].forEach(a => a.pause());
-  winSnd.pause(); winSnd.currentTime = 0;
-  lostSnd.pause(); lostSnd.currentTime = 0;
+  if (winSnd) { winSnd.pause(); winSnd.currentTime = 0; }
+  if (lostSnd) { lostSnd.pause(); lostSnd.currentTime = 0; }
+  if (drawSnd) { drawSnd.pause(); drawSnd.currentTime = 0; }
 
   let headingColor = isWin ? "#36e58d" : "#f02e53";
   let headingText = isWin ? (titleWin || "HAI VINTO!") : (titleLose || "HAI PERSO!");
@@ -853,6 +854,9 @@ function openResultModal({ id, isWin, isDraw, titleWin, titleLose, titleDraw, ms
     headingColor = "#f5c84c";
     headingText = titleDraw || "PAREGGIO!";
     msgText = msgDraw || "La partita si è chiusa in pareggio.";
+    if (drawSnd) {
+      drawSnd.currentTime = 0;
+      drawSnd.play().catch(() => {});
   } else if (isWin) {
     winSnd.play().catch(()=>{});
   } else {
@@ -871,8 +875,9 @@ function openResultModal({ id, isWin, isDraw, titleWin, titleLose, titleDraw, ms
 
   $(`${id}Btn`).onclick = () => {
     overlay.remove();
-    winSnd.pause(); winSnd.currentTime = 0;
-    lostSnd.pause(); lostSnd.currentTime = 0;
+    if (winSnd) { winSnd.pause(); winSnd.currentTime = 0; }
+    if (lostSnd) { lostSnd.pause(); lostSnd.currentTime = 0; }
+    if (drawSnd) { drawSnd.pause(); drawSnd.currentTime = 0; }
     if (!paused && musicStarted) {
       getActiveTrack().play().catch(()=>{});
     }
