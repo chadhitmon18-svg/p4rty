@@ -257,7 +257,61 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
 #unoCenter{display:flex;flex-direction:column;align-items:center;gap:12px}
 .last-card{min-height:120px}
 #unoGame.poker-bg{background:radial-gradient(circle at center, #166941 0%, #08331e 100%);border:4px solid var(--gold2);border-radius:20px;padding:22px;box-shadow:inset 0 0 60px rgba(0,0,0,0.75)}
+/* Animazione carta giocata da te */
+.hidden {
+  display: none !important;
+}
+/* Animazione carta giocata da te */
+@keyframes unoCardDropPlayer {
+  0%   { transform: translateY(36px) scale(0.75) rotate(-10deg); opacity: 0; }
+  65%  { transform: translateY(-6px) scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
 
+/* Animazione carta giocata dal bot */
+@keyframes unoCardDropBot {
+  0%   { transform: translateY(-36px) scale(0.75) rotate(10deg); opacity: 0; }
+  65%  { transform: translateY(6px) scale(1.08) rotate(-3deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Effetto extra sull'ultima carta che chiude la partita */
+@keyframes unoFinalCard {
+  0%   { transform: scale(0.6) rotate(-18deg); filter: brightness(1.4); }
+  55%  { transform: scale(1.22) rotate(6deg); filter: brightness(1.3); box-shadow: 0 0 28px var(--gold); }
+  100% { transform: scale(1.05) rotate(0deg); filter: brightness(1); box-shadow: 0 0 18px var(--gold); }
+}
+
+#unoLast .card.card-played-player {
+  animation: unoCardDropPlayer 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+#unoLast .card.card-played-bot {
+  animation: unoCardDropBot 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+#unoLast .card.card-final {
+  animation: unoFinalCard 0.65s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Bottone UNO! evidenziato e pulsante */
+#unoCallBtn:not(.hidden) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #fff;
+  font-weight: 900;
+  border: 2px solid #fde047;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.7);
+  animation: unoPulseBtn 0.7s infinite alternate;
+}
+
+@keyframes unoPulseBtn {
+  from { transform: scale(1); }
+  to   { transform: scale(1.08); }
+}
+  
 .alien-field{height:500px;border-radius:18px;background:radial-gradient(circle at 50% 15%,#163b2b 0,transparent 45%),linear-gradient(180deg,#071911,#040f0a);border:2px solid var(--gold2);position:relative;overflow:hidden;padding:0;touch-action:none}
 .ship{position:absolute;bottom:18px;width:190px;height:118px;border-radius:50% 50% 28% 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;border:4px solid;transition:.15s;z-index:2}
 .ship.green{left:22px;background:#0a4d34;border-color:var(--green);color:var(--green)}
@@ -553,6 +607,7 @@ body.light-theme .hero p{color:#4f4739}
       <div class="center">
         <button class="btn" onclick="unoDraw()">Pesca carta</button>
         <button class="btn" id="unoPass" onclick="unoPass()" disabled>Passa turno</button>
+        <button class="btn warning hidden" id="unoCallBtn" onclick="callUno()">UNO! (5s)</button>
         <button class="btn danger" onclick="startUno()">Nuova partita</button>
       </div>
     </div>
@@ -781,7 +836,11 @@ function closeGame(){if(currentGame==="alien")clearAlien();if(currentGame==="sna
 
 /* UNO */
 let unoHand=[],unoBotHand=[],unoLast,unoScore=0,unoMustDraw=false,unoCurrentColor="",unoGameOver=false;
+let unoLastPlayedBy="",unoLastIsFinal=false;
+let unoTimer=null,unoCountdownInterval=null,unoTarget=null,unoTimeLeft=5;
+
 const colors=["red","blue","green","yellow"], colorNames={red:"rossa",blue:"blu",green:"verde",yellow:"gialla"};
+
 function makeCard(){
   const r=Math.random();
   if(r<.14)return{color:colors[Math.floor(Math.random()*4)],type:"+2",n:null};
@@ -791,12 +850,15 @@ function makeCard(){
   if(r<.43)return{color:null,type:"wild4",n:null};
   return{color:colors[Math.floor(Math.random()*4)],type:"number",n:Math.floor(Math.random()*10)};
 }
+
 function cardLabel(c){return c.type==="number"?c.n:c.type==="+2"?"+2":c.type==="reverse"?"↔":c.type==="skip"?"⊘":c.type==="wild"?"JOLLY":"+4"}
+
 function cardHTML(c,cls=""){
   const colorClass=c.color||"wild";
   if(c.type==="wild") return `<div class="card ${colorClass} ${cls}"><small>JOLLY</small><img class="joker-img" src="joker.png" alt="Giullare"></div>`;
   return `<div class="card ${colorClass} ${cls}"><small>${c.type==="number"?colorNames[c.color]:c.type}</small>${cardLabel(c)}</div>`;
 }
+
 function isPlayable(c){
   if(c.type==="wild")return true;
   if(c.type==="wild4")return !unoHand.some(x=>x.color===unoCurrentColor);
@@ -805,15 +867,83 @@ function isPlayable(c){
   if(c.type==="number"&&unoLast.type==="number"&&c.n===unoLast.n)return true;
   return false;
 }
+
+function clearUnoTimer(){
+  if(unoTimer){clearTimeout(unoTimer);unoTimer=null;}
+  if(unoCountdownInterval){clearInterval(unoCountdownInterval);unoCountdownInterval=null;}
+  unoTarget=null;
+  const btn=$("unoCallBtn");
+  if(btn)btn.classList.add("hidden");
+}
+
+function startUnoAlert(who){
+  clearUnoTimer();
+  if(unoGameOver)return;
+  unoTarget=who; // "player" = devi dichiarare UNO tu | "bot" = puoi beccare il bot
+  unoTimeLeft=5;
+  const btn=$("unoCallBtn");
+  if(btn){
+    btn.textContent=who==="player"?`UNO! (${unoTimeLeft}s)`:`BECCA IL BOT! (${unoTimeLeft}s)`;
+    btn.classList.remove("hidden");
+  }
+  toast(who==="player"?"Hai 1 carta! Premi UNO! entro 5 secondi!":"Il bot ha 1 carta! Premi entro 5s per fargliene pescare 3!");
+
+  unoCountdownInterval=setInterval(()=>{
+    unoTimeLeft--;
+    if(btn&&unoTimeLeft>0){
+      btn.textContent=who==="player"?`UNO! (${unoTimeLeft}s)`:`BECCA IL BOT! (${unoTimeLeft}s)`;
+    }
+  },1000);
+
+  unoTimer=setTimeout(()=>{
+    const target=unoTarget;
+    clearUnoTimer();
+    if(unoGameOver)return;
+    if(target==="player"&&unoHand.length===1){
+      unoHand.push(makeCard(),makeCard(),makeCard());
+      toast("Tempo scaduto! Non hai premuto UNO: peschi 3 carte.");
+      renderUno();
+    }else if(target==="bot"&&unoBotHand.length===1){
+      toast("Il bot ha gridato UNO in tempo!");
+    }
+  },5000);
+}
+
+function callUno(){
+  if(unoGameOver||!unoTarget)return;
+  const target=unoTarget;
+  clearUnoTimer();
+  if(target==="player"){
+    toast("UNO! Sei salvo!");
+  }else if(target==="bot"&&unoBotHand.length===1){
+    unoBotHand.push(makeCard(),makeCard(),makeCard());
+    toast("Preso! Il bot non aveva detto UNO e pesca 3 carte!");
+    renderUno();
+  }
+}
+
 function startUno(){
+  clearUnoTimer();
   unoScore=0;unoHand=[];unoBotHand=[];unoGameOver=false;unoMustDraw=false;
+  unoLastPlayedBy="";unoLastIsFinal=false;
   for(let i=0;i<7;i++){unoHand.push(makeCard());unoBotHand.push(makeCard())}
   do{unoLast=makeCard()}while(unoLast.type==="wild4"||unoLast.type==="wild");
   unoCurrentColor=unoLast.color;renderUno();
 }
+
 function renderUno(){
+  let lastCls="bot";
+  if(unoLastPlayedBy==="player")lastCls+=" card-played-player";
+  if(unoLastPlayedBy==="bot")lastCls+=" card-played-bot";
+  if(unoLastIsFinal)lastCls+=" card-final";
+
+  $("unoLast").innerHTML=cardHTML(unoLast,lastCls);
+  // Resetta il flag così l'animazione non riparte su semplici re-render
+  unoLastPlayedBy="";
+  unoLastIsFinal=false;
+
   if(unoGameOver)return;
-  $("unoLast").innerHTML=cardHTML(unoLast,"bot");
+
   $("unoBotHand").innerHTML=unoBotHand.map(()=>`<div class="card back"></div>`).join("");
   $("unoHand").innerHTML="";
   unoHand.forEach((c,i)=>{
@@ -823,17 +953,20 @@ function renderUno(){
     $("unoHand").appendChild(el);
   });
   const canPlay=unoHand.some(isPlayable);
-  document.querySelector('#unoGame .center .btn:not(.danger):not(#unoPass)').disabled=canPlay||unoMustDraw;
+  document.querySelector('#unoGame .center .btn:not(.danger):not(#unoPass):not(#unoCallBtn)').disabled=canPlay||unoMustDraw;
   $("unoPass").disabled=!unoMustDraw;
   $("unoMessage").textContent=unoMustDraw?"La carta pescata è giocabile: giocala o passa.":!canPlay?"Nessuna carta valida: pesca una carta.":`Punti ${unoScore} · Colore: ${colorNames[unoCurrentColor]}`;
   $("gameStats").innerHTML=`<span class="stat">Punti ${unoScore}</span><span class="stat">Tua mano ${unoHand.length}</span><span class="stat">Mano bot ${unoBotHand.length}</span>`;
 }
+
 function chooseWildColor(){
   const x=prompt("Scegli il colore: rosso, blu, verde o giallo");
   if(!x)return null;
   return {rosso:"red",rossa:"red",blu:"blue",blue:"blue",verde:"green",giallo:"yellow",gialla:"yellow"}[x.trim().toLowerCase()]||null;
 }
+
 function finishUno(who){
+  clearUnoTimer();
   unoGameOver=true;
   openResultModal({
     id: "unoEndOverlay",
@@ -843,6 +976,7 @@ function finishUno(who){
     onRestart: startUno
   });
 }
+
 function playUno(i){
   if(unoGameOver)return;
   const c=unoHand[i];
@@ -851,94 +985,80 @@ function playUno(i){
     const col=chooseWildColor();if(!col)return;
     unoCurrentColor=col;
   }else unoCurrentColor=c.color;
-  unoHand.splice(i,1);unoLast=c;unoScore+=10;unoMustDraw=false;
-  if(unoHand.length===0){finishUno("player");return}
+
+  unoHand.splice(i,1);
+  unoLast=c;
+  unoScore+=10;
+  unoMustDraw=false;
+  unoLastPlayedBy="player";
+
+  // Se hai giocato la tua ultima carta, mostra l'animazione prima della schermata finale
+  if(unoHand.length===0){
+    clearUnoTimer();
+    unoLastIsFinal=true;
+    $("unoHand").innerHTML="";
+    renderUno();
+    setTimeout(()=>finishUno("player"),700);
+    return;
+  }
+
   if(c.type==="+2")unoBotHand.push(makeCard(),makeCard());
   if(c.type==="wild4")unoBotHand.push(makeCard(),makeCard(),makeCard(),makeCard());
+
+  // Se sei rimasto con 1 sola carta, parte il timer UNO da 5 secondi
+  if(unoHand.length===1){
+    startUnoAlert("player");
+  }else if(unoTarget==="player"){
+    clearUnoTimer();
+  }
+
   renderUno();
   if(!["+2","skip","reverse","wild4"].includes(c.type))setTimeout(botTurn,500);
 }
+
 function unoPass(){unoMustDraw=false;renderUno();setTimeout(botTurn,400)}
+
 function botTurn(){
   if(unoGameOver||currentGame!=="uno")return;
   const possible=unoBotHand.map((c,j)=>({c,j})).filter(x=>x.c.type==="wild"||x.c.color===unoCurrentColor||(x.c.type==="number"&&unoLast.type==="number"&&x.c.n===unoLast.n)||(x.c.type!=="number"&&x.c.type===unoLast.type));
   if(!possible.length){unoBotHand.push(makeCard());renderUno();setTimeout(botTurn,500);return}
+
   const c=unoBotHand.splice(possible[Math.floor(Math.random()*possible.length)].j,1)[0];
-  unoLast=c;unoCurrentColor=c.color||colors[Math.floor(Math.random()*4)];
+  unoLast=c;
+  unoCurrentColor=c.color||colors[Math.floor(Math.random()*4)];
+  unoLastPlayedBy="bot";
+
+  // Se il bot gioca la sua ultima carta, mostra l'animazione prima della schermata finale
+  if(unoBotHand.length===0){
+    clearUnoTimer();
+    unoLastIsFinal=true;
+    $("unoBotHand").innerHTML="";
+    renderUno();
+    setTimeout(()=>finishUno("bot"),700);
+    return;
+  }
+
   if(c.type==="+2")unoHand.push(makeCard(),makeCard());
   if(c.type==="wild4")unoHand.push(makeCard(),makeCard(),makeCard(),makeCard());
+
+  // Se il bot rimane con 1 carta, hai 5 secondi per premere il bottone e fargliene pescare 3
+  if(unoBotHand.length===1){
+    startUnoAlert("bot");
+  }else if(unoTarget==="bot"){
+    clearUnoTimer();
+  }
+
   renderUno();
-  if(unoBotHand.length===0)finishUno("bot");
-}
-function unoDraw(){
-  if(unoGameOver||unoMustDraw||unoHand.some(isPlayable))return;
-  const c=makeCard();unoHand.push(c);unoMustDraw=true;renderUno();
-  if(!isPlayable(c)){unoMustDraw=false;renderUno();setTimeout(botTurn,500);}
 }
 
-/* ALIEN */
-let alienTimer=null,alienCount=0,alienWave=1,aliensDone=0,activeAlien=null,alienDuration=6500,alienDragging=false,alienX=0,alienY=0,alienOffsetX=0,alienOffsetY=0,alienLastTime=0;
-function clearAlien(){cancelAnimationFrame(alienTimer);alienTimer=null;alienDragging=false}
-function startAlien(){
-  clearAlien();alienCount=0;alienWave=1;aliensDone=0;alienDuration=6500;
-  $("alienSpawn").innerHTML="";$("alienMessage").textContent="Trascina gli alieni nelle navicelle giuste!";
-  updateAlienStats();setTimeout(spawnAlien,400);
-}
-function updateAlienStats(){$("gameStats").innerHTML=`<span class="stat">Punti ${alienCount}</span><span class="stat">Wave ${alienWave}</span>`}
-function spawnAlien(){
-  if(currentGame!=="alien"||paused)return;
-  $("alienSpawn").innerHTML="";
-  activeAlien=Math.random()<.5?"green":"gray";
-  const a=document.createElement("div");a.className="alien "+activeAlien;
-  const img=document.createElement("img");img.src=activeAlien==="green"?"alien-green.svg":"alien-gray.svg";img.alt=activeAlien;
-  a.appendChild(img);$("alienSpawn").appendChild(a);
-  const field=$("alienField");
-  alienX=(field.clientWidth-82)/2;alienY=8;alienDragging=false;alienLastTime=performance.now();
-  a.style.left=alienX+"px";a.style.top=alienY+"px";
-  a.onpointerdown=(e)=>{
-    alienDragging=true;a.setPointerCapture(e.pointerId);
-    const r=a.getBoundingClientRect();alienOffsetX=e.clientX-r.left;alienOffsetY=e.clientY-r.top;
-  };
-  a.onpointermove=(e)=>{
-    if(!alienDragging)return;
-    const f=$("alienField").getBoundingClientRect();
-    alienX=Math.max(0,Math.min(f.width-82,e.clientX-f.left-alienOffsetX));
-    alienY=Math.max(0,Math.min(f.height-92,e.clientY-f.top-alienOffsetY));
-    a.style.left=alienX+"px";a.style.top=alienY+"px";
-  };
-  const endDrag=()=>{
-    if(!alienDragging)return;alienDragging=false;
-    const ar=a.getBoundingClientRect();
-    const ship=[...document.querySelectorAll("#alienField .ship")].find(sh=>{
-      const r=sh.getBoundingClientRect();
-      return ar.right>r.left&&ar.left<r.right&&ar.bottom>r.top&&ar.top<r.bottom;
-    });
-    if(ship){
-      if(ship.dataset.color===activeAlien){
-        cancelAnimationFrame(alienTimer);a.remove();alienCount++;aliensDone++;
-        $("alienMessage").textContent="Perfetto! +1";
-        if(aliensDone%10===0){alienWave++;alienDuration=Math.max(1700,alienDuration*.78);}
-        updateAlienStats();setTimeout(spawnAlien,250);return;
-      }
-      alienCount=Math.max(0,alienCount-3);$("alienMessage").textContent="Navicella sbagliata! -3";updateAlienStats();
-    }
-    alienLastTime=performance.now();alienTimer=requestAnimationFrame(t=>fallAlien(t,a));
-  };
-  a.onpointerup=endDrag;a.onpointercancel=endDrag;
-  alienTimer=requestAnimationFrame(t=>fallAlien(t,a));
-}
-function fallAlien(now,a){
-  if(!a.parentNode||currentGame!=="alien"||paused)return;
-  const dt=Math.min(40,now-alienLastTime);alienLastTime=now;
-  if(!alienDragging){
-    const f=$("alienField");
-    alienY+=dt*(f.clientHeight-130)/alienDuration;
-    a.style.top=alienY+"px";
-    if(alienY+92>=f.clientHeight-125){
-      a.remove();alienCount=Math.max(0,alienCount-5);$("alienMessage").textContent="Arrivato in fondo! -5";updateAlienStats();setTimeout(spawnAlien,350);return;
-    }
-  }
-  alienTimer=requestAnimationFrame(t=>fallAlien(t,a));
+function unoDraw(){
+  if(unoGameOver||unoMustDraw||unoHand.some(isPlayable))return;
+  const c=makeCard();
+  unoHand.push(c);
+  if(unoTarget==="player"&&unoHand.length>1)clearUnoTimer();
+  unoMustDraw=true;
+  renderUno();
+  if(!isPlayable(c)){unoMustDraw=false;renderUno();setTimeout(botTurn,500);}
 }
 
 /* TRIS */
