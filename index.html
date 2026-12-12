@@ -932,6 +932,12 @@ function startUno(){
 }
 
 function renderUno(){
+  if(!unoLast)
+  {
+    startUno();
+    return;
+  }
+  
   let lastCls="bot";
   if(unoLastPlayedBy==="player")lastCls+=" card-played-player";
   if(unoLastPlayedBy==="bot")lastCls+=" card-played-bot";
