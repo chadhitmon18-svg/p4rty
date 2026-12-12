@@ -523,18 +523,7 @@ main{max-width:1200px;margin:auto;padding:32px 20px 72px}
   .snake-layout,.hero,.game-grid,.inputs{grid-template-columns:1fr}
   .snake-board{width:100%;height:auto;aspect-ratio:1}
 }
-
-body.light-theme{
-  --gold:#b8860b;--gold2:#d4af37;--bg:#f7f4ec;--text:#262118;--muted:#695f4d;
-  background:linear-gradient(180deg, #fcfaf5 0%, #efe9dc 100%);color:var(--text);
-}
-body.light-theme .topbar,body.light-theme .hero-card,body.light-theme .game-screen,body.light-theme .arcade-cabinet{
-  background:#fff;border-color:#d4af37;color:#262118;
-}
-body.light-theme .arcade-marquee,body.light-theme .arcade-controls{background:#faf6ee;color:#262118}
-body.light-theme .arcade-marquee h3,body.light-theme .hero h1{color:#262118;text-shadow:none}
-body.light-theme .hero p{color:#4f4739}
-body.light-theme .neon-casino{background:#fff8e7;color:#8f1126;text-shadow:0 0 10px rgba(212,175,55,0.45)}
+  
 </style>
 </head>
 <body>
@@ -544,7 +533,6 @@ body.light-theme .neon-casino{background:#fff8e7;color:#8f1126;text-shadow:0 0 1
   <div class="top-actions">
     <span id="musicState">♪ LOUNGE JAZZ READY</span>
     <button class="btn small" id="musicBtn">Avvia musica</button>
-    <button class="btn small" id="themeBtn">☀ Tema Wii</button>
     <button class="btn small danger pause-icon-btn" id="pauseBtn" aria-label="Pausa">
   <img src="Pause.png" alt="Pausa" class="pause-img">
   <span id="pauseLabel">Pausa</span>
@@ -802,13 +790,6 @@ const bg=$("bgMusic"), mule=$("muleMusic"), confrontation=$("ConfrontationMusic"
 let currentGame=null, paused=false, musicStarted=false, currentTrack="rocket";
 
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(window._toast);window._toast=setTimeout(()=>e.classList.remove("show"),1800)}
-function setTheme(){
-  const light=document.body.classList.toggle("light-theme");
-  $("themeBtn").textContent=light?"☾ Tema scuro":"☀ Tema Wii";
-  localStorage.setItem("p4rtyTheme",light?"light":"dark");
-}
-if(localStorage.getItem("p4rtyTheme")==="light"){document.body.classList.add("light-theme");$("themeBtn").textContent="☾ Tema scuro";}
-$("themeBtn").onclick=setTheme;
 
 function getActiveTrack(){
   return currentTrack==="rocket" ? bg : currentTrack==="mule" ? mule : confrontation;
