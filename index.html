@@ -1151,7 +1151,7 @@ function renderUno(){
   $("unoBotHand").innerHTML=`<div class="uno-bots-row">`+unoBots.map(b=>`
     <div class="uno-bot-slot">
       <div class="uno-bot-slot-head">
-        <img src="bot.png" alt="${b.name}">
+        <img src="Bot.png" alt="${b.name}">
         <span>${b.name} (${b.hand.length})</span>
       </div>
       <div class="bot-hand" style="margin:6px 0 0">${b.hand.map(()=>`<div class="card back"></div>`).join("")}</div>
