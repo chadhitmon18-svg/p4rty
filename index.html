@@ -1217,12 +1217,45 @@ function renderTris(){
   $("gameStats").innerHTML=`<span class="stat">X = tu</span><span class="stat">O = bot</span>`;
 }
 function winner(arr){for(const w of wins)if(arr[w[0]]&&arr[w[0]]===arr[w[1]]&&arr[w[2]]===arr[w[0]])return arr[w[0]];return arr.every(Boolean)?"draw":""}
+function findLineMove(board, mark){
+  for(const [a,b,c] of wins){
+    const line=[board[a],board[b],board[c]];
+    if(line.filter(x=>x===mark).length===2&&line.includes("")){
+      if(board[a]==="")return a;
+      if(board[b]==="")return b;
+      if(board[c]==="")return c;
+    }
+  }
+  return -1;
+}
+function chooseSmartTrisMove(board){
+  const empty=board.map((v,idx)=>v?null:idx).filter(v=>v!==null);
+  if(!empty.length)return -1;
+
+  // 1. Se il bot può vincere subito, lo fa
+  const winMove=findLineMove(board,"O");
+  if(winMove!==-1)return winMove;
+
+  // 2. Se il giocatore ha un tris quasi fatto, lo blocca
+  const blockMove=findLineMove(board,"X");
+  if(blockMove!==-1)return blockMove;
+
+  // 3. Occupare il centro è forte
+  if(board[4]==="")return 4;
+
+  // 4. Preferisce gli angoli liberi
+  const corners=[0,2,6,8].filter(idx=>board[idx]==="");
+  if(corners.length)return corners[Math.floor(Math.random()*corners.length)];
+
+  // 5. Qualsiasi casella libera restante
+  return empty[Math.floor(Math.random()*empty.length)];
+}
 function trisMove(i){
   if(tris[i]||trisOver)return;tris[i]="X";renderTris();let w=winner(tris);if(w){endTris(w);return}
   setTimeout(()=>{
     if(trisOver)return;
-    const empty=tris.map((v,idx)=>v?null:idx).filter(v=>v!==null);
-    tris[empty[Math.floor(Math.random()*empty.length)]]="O";
+    const move=chooseSmartTrisMove(tris);
+    if(move!==-1)tris[move]="O";
     renderTris();w=winner(tris);if(w)endTris(w);
   },300);
 }
